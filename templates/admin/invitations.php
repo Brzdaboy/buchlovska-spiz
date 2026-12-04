@@ -2,6 +2,8 @@
 /** @var list<array<string, mixed>> $invitations */
 /** @var array<string, string> $roles */
 /** @var bool $configured */
+/** @var bool $mailConfigured */
+/** @var array{email: string, link: string, emailed: bool}|null $justSent */
 /** @var array<string, string> $old */
 /** @var \App\Security\Csrf $csrf */
 $statusLabels = [
@@ -20,7 +22,27 @@ $statusLabels = [
 </section>
 <div class="admin-content">
     <?php if (!$configured): ?>
-        <p class="placeholder-note" role="note">Odesílání pozvánek není nastavené. V <code>config.php</code> doplňte údaje M2M aplikace Logto a <code>logto.members_organization_id</code>.</p>
+        <p class="placeholder-note" role="note">Odesílání pozvánek není nastavené. V <code>config.php</code> doplňte údaje M2M aplikace Logto.</p>
+    <?php elseif (!$mailConfigured): ?>
+        <p class="placeholder-note" role="note">E-maily se zatím neodesílají (v <code>config.php</code> chybí <code>mail.from_email</code>). Odkaz pozvánky se zobrazí po vytvoření a pošlete ho sami.</p>
+    <?php endif; ?>
+
+    <?php if (is_array($justSent)): ?>
+        <section class="card invitation-link<?= $justSent['emailed'] ? '' : ' is-warning' ?>" aria-labelledby="invitation-link-title">
+            <h2 id="invitation-link-title"><?= $justSent['emailed'] ? 'Pozvánka odeslána' : 'Pošlete odkaz sami' ?></h2>
+            <p>
+                <?php if ($justSent['emailed']): ?>
+                    E-mail s odkazem odešel na <strong><?= e($justSent['email']) ?></strong>. Kdyby nedorazil (např. skončil ve spamu), pošlete pozvanému tento odkaz sami:
+                <?php else: ?>
+                    E-mail na <strong><?= e($justSent['email']) ?></strong> se nepodařilo odeslat. Zkopírujte odkaz a pošlete ho pozvanému sami:
+                <?php endif; ?>
+            </p>
+            <div class="copy-row">
+                <input class="copy-input" type="text" id="invitation-link" value="<?= e($justSent['link']) ?>" readonly aria-label="Odkaz pozvánky">
+                <button class="button secondary" type="button" data-copy="invitation-link" data-copied="Zkopírováno">Kopírovat odkaz</button>
+            </div>
+            <p class="muted small-print">Odkaz platí 7 dní a jen pro tento e-mail. Z bezpečnostních důvodů se zobrazí jen teď; později použijte „Poslat znovu“.</p>
+        </section>
     <?php endif; ?>
 
     <form class="card form-inline" method="post" action="/admin/pozvanky">

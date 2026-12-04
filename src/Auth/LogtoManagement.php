@@ -9,8 +9,8 @@ use RuntimeException;
 
 /**
  * Volání Logto Management API přes aplikaci typu Machine-to-machine.
- * Používá se pro pozvánky (jednorázový token + organizační pozvánka s e-mailem)
- * a pro smazání účtu při úklidu archivovaných uživatelů.
+ * Používá se pro pozvánky (jednorázový token pro odkaz v e-mailu) a pro smazání
+ * účtu při úklidu archivovaných uživatelů. Funguje v bezplatném plánu Logto.
  */
 final class LogtoManagement
 {
@@ -44,38 +44,6 @@ final class LogtoManagement
     public function revokeOneTimeToken(string $id): void
     {
         $this->call('PUT', '/api/one-time-tokens/' . rawurlencode($id) . '/status', ['status' => 'revoked'], 200);
-    }
-
-    /**
-     * Organizační pozvánka; Logto pošle e-mail šablonou OrganizationInvitation s proměnnou {{link}}.
-     *
-     * @return string ID pozvánky v Logto
-     */
-    public function createOrganizationInvitation(string $organizationId, string $email, int $expiresAtUnix, string $link): string
-    {
-        $data = $this->call('POST', '/api/organization-invitations', [
-            'invitee' => $email,
-            'organizationId' => $organizationId,
-            'expiresAt' => $expiresAtUnix * 1000,
-            'messagePayload' => ['link' => $link],
-        ], 201);
-        if (!is_string($data['id'] ?? null)) {
-            throw new RuntimeException('Logto nevrátilo ID pozvánky.');
-        }
-        return $data['id'];
-    }
-
-    public function revokeOrganizationInvitation(string $id): void
-    {
-        $this->call('PUT', '/api/organization-invitations/' . rawurlencode($id) . '/status', ['status' => 'Revoked'], 200);
-    }
-
-    public function acceptOrganizationInvitation(string $id, string $logtoUserId): void
-    {
-        $this->call('PUT', '/api/organization-invitations/' . rawurlencode($id) . '/status', [
-            'status' => 'Accepted',
-            'acceptedUserId' => $logtoUserId,
-        ], 200);
     }
 
     /** Smaže uživatele v Logto (e-mail, heslo, relace). Už neexistující účet není chyba. */

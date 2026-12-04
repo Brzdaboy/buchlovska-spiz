@@ -65,10 +65,9 @@ V Logto Console:
 1. **Applications** → aplikace *Buchlovská spíž – správa (dev)* (typ Machine-to-machine).
    Na záložce **Roles** musí mít roli s přístupem k **Logto Management API**.
    Její **App ID** a **App secret** patří do `logto.m2m_app_id` a `logto.m2m_app_secret`.
-2. **Organizations → Create organization**, název např. *Buchlovská spíž – členové*.
-   Jeho **ID** (z detailu organizace) patří do `logto.members_organization_id`.
-3. **Connectors → Email**: musí být nastavený e-mailový konektor; jeho šablona typu
-   **OrganizationInvitation** musí obsahovat odkaz `{{link}}`.
+2. E-maily s pozvánkou posílá aplikace (PHP `mail()`), ne Logto. Lokálně v XAMPP obvykle
+   odeslání nefunguje; nevadí to: po vytvoření pozvánky se v administraci ukáže odkaz,
+   který otevřete sami. Odesílání zapnete v `config.php` klíčem `mail.from_email`.
 
 `logto.management_resource` nastavte na `https://vnac13.logto.app/api`.
 
@@ -101,7 +100,8 @@ Otevřete odkaz z e-mailu v anonymním okně, nastavte heslo a měli byste skon�
 | „Přihlášení se nepodařilo ověřit“ | Podívejte se do `var/log/app-<datum>.log`. Častá příčina na Windows: chybí certifikáty pro curl, viz níže. |
 | „Přihlášení se nedokončilo“, v logu `invalid_scope` / *requested scope is not allowed* | Aplikace v Logto je typu **Third-party app**. Založte běžnou: Create application → filtr *Traditional web* → **PHP** (bez štítku Third-party). |
 | Logto hlásí *redirect_uri did not match* | V Logto Console doplňte přesně `http://localhost:8080/callback`. |
-| „Pozvánku se nepodařilo odeslat“ | Detail je v `var/log/`. HTTP 401/403: M2M aplikace nemá roli pro Management API. HTTP 501: chybí e-mailový konektor. HTTP 400/404: špatné ID organizace. |
+| „Pozvánku se nepodařilo vytvořit“ | Detail je v `var/log/`. HTTP 401/403: M2M aplikace nemá roli pro Management API. |
+| „E-mail se nepodařilo odeslat“ | Pozvánka platí, odkaz se ukáže v administraci. Lokálně běžné (XAMPP bez pošty). |
 | „Tento účet nemá přístup“ | E-mail v `create-admin.php` se liší od e-mailu v Logto, nebo není ověřený. |
 
 **Certifikáty na Windows (XAMPP):** stáhněte <https://curl.se/ca/cacert.pem> do `C:\xampp\php\extras\ssl\cacert.pem` a do `php.ini` doplňte:

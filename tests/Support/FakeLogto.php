@@ -27,7 +27,7 @@ final class FakeLogto implements HttpClient
     public array $nextClaims = [];
     public int $tokenStatus = 200;
     /** Simulace selhání vytvoření organizační pozvánky (např. chybí e-mailový konektor). */
-    public bool $failOrganizationInvitation = false;
+    public bool $failOneTimeToken = false;
     private int $sequence = 0;
     public ?string $issuerOverride = null;
 
@@ -129,18 +129,15 @@ final class FakeLogto implements HttpClient
         $path = substr($url, strlen(self::ENDPOINT));
         $this->sequence++;
         if ($method === 'POST' && $path === '/api/one-time-tokens') {
-            return ['status' => 201, 'body' => (string) json_encode(['id' => 'ott-' . $this->sequence, 'token' => 'TOKEN' . $this->sequence . 'abcdefgh'])];
-        }
-        if ($method === 'POST' && $path === '/api/organization-invitations') {
-            if ($this->failOrganizationInvitation) {
-                return ['status' => 501, 'body' => '{"message":"No email connector is configured for the tenant."}'];
+            if ($this->failOneTimeToken) {
+                return ['status' => 500, 'body' => '{"message":"boom"}'];
             }
-            return ['status' => 201, 'body' => (string) json_encode(['id' => 'inv-' . $this->sequence, 'status' => 'Pending'])];
+            return ['status' => 201, 'body' => (string) json_encode(['id' => 'ott-' . $this->sequence, 'token' => 'TOKEN' . $this->sequence . 'abcdefgh'])];
         }
         if ($method === 'DELETE' && preg_match('#^/api/users/[^/]+$#', $path)) {
             return $this->failUserDeletion ? ['status' => 500, 'body' => '{"message":"boom"}'] : ['status' => 204, 'body' => ''];
         }
-        if ($method === 'PUT' && preg_match('#^/api/(one-time-tokens|organization-invitations)/[^/]+/status$#', $path)) {
+        if ($method === 'PUT' && preg_match('#^/api/one-time-tokens/[^/]+/status$#', $path)) {
             return ['status' => 200, 'body' => '{}'];
         }
         return ['status' => 404, 'body' => '{}'];

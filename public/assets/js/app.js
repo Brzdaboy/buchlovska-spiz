@@ -66,3 +66,26 @@
   apply();
   if (narrow.addEventListener) narrow.addEventListener('change', apply); else narrow.addListener(apply);
 })();
+
+/* Tlačítko „Kopírovat“ u pole s odkazem (data-copy = id pole). */
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    var input = document.getElementById(button.getAttribute('data-copy'));
+    if (!input) return;
+    var original = button.textContent;
+    button.addEventListener('click', function () {
+      input.select();
+      var done = function () {
+        button.textContent = button.getAttribute('data-copied') || original;
+        setTimeout(function () { button.textContent = original; }, 2000);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(input.value).then(done, function () { document.execCommand('copy'); done(); });
+      } else {
+        document.execCommand('copy');
+        done();
+      }
+    });
+  });
+})();

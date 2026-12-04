@@ -62,10 +62,10 @@ final class InvitationRepository
         return (int) $this->pdo->lastInsertId();
     }
 
-    public function setLogtoIds(int $id, string $logtoInvitationId, string $oneTimeTokenId): void
+    public function setOneTimeTokenId(int $id, string $oneTimeTokenId): void
     {
-        $this->pdo->prepare('UPDATE invitations SET logto_invitation_id = ?, logto_one_time_token_id = ? WHERE id = ?')
-            ->execute([$logtoInvitationId, $oneTimeTokenId, $id]);
+        $this->pdo->prepare('UPDATE invitations SET logto_one_time_token_id = ? WHERE id = ?')
+            ->execute([$oneTimeTokenId, $id]);
     }
 
     public function markRevoked(int $id): void

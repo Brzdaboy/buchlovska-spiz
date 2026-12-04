@@ -38,6 +38,8 @@ use App\Support\HttpClient;
 use App\Support\Database;
 use App\Support\ErrorHandler;
 use App\Support\Logger;
+use App\Support\Mailer;
+use App\Support\PhpMailer;
 use App\View\View;
 use Closure;
 use Throwable;
@@ -64,6 +66,7 @@ final class App
         private Closure $sessionFactory,
         private string $projectRoot,
         ?HttpClient $http = null,
+        private ?Mailer $mailer = null,
     ) {
         $this->http = $http ?? new CurlHttpClient();
         $this->router = new Router();
@@ -209,12 +212,11 @@ final class App
         return new LogtoManagement($this->http, $endpoint, $id, $secret, $resource);
     }
 
-    /** Služba pozvánek, nebo null, pokud chybí nastavení Logto (M2M + organizace). */
+    /** Služba pozvánek, nebo null, pokud chybí nastavení Logto (M2M aplikace). */
     public function invitationService(): ?InvitationService
     {
         $management = $this->logtoManagement();
-        $organizationId = (string) $this->config->get('logto.members_organization_id', '');
-        if ($management === null || $organizationId === '') {
+        if ($management === null) {
             return null;
         }
         $pdo = $this->db->pdo();
@@ -224,10 +226,30 @@ final class App
             new InvitationRepository($pdo),
             new AuditLog($pdo),
             $management,
-            $organizationId,
             fn (int $id, string $token): string => $this->absoluteUrl('/pozvanka?' . http_build_query(['id' => $id, 'token' => $token])),
             $this->logger,
+            $this->mailer(),
+            $this->siteName(),
         );
+    }
+
+    /** Odesílání e-mailů, nebo null, pokud v config.php chybí mail.from_email. */
+    public function mailer(): ?Mailer
+    {
+        if ($this->mailer !== null) {
+            return $this->mailer;
+        }
+        $from = trim((string) $this->config->get('mail.from_email', ''));
+        if ($from === '') {
+            return null;
+        }
+        return $this->mailer = new PhpMailer($from, (string) $this->config->get('mail.from_name', $this->siteName()));
+    }
+
+    /** Název webu v e-mailech. */
+    public function siteName(): string
+    {
+        return (string) $this->config->get('site.name', 'Pod Buchlovem to chutná');
     }
 
     public function profiles(): ProfileRepository

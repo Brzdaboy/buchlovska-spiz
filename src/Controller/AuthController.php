@@ -150,9 +150,6 @@ final class AuthController
 
         $this->app->auth()->signIn($user);
         $this->app->users()->touchLogin((int) $user['id']);
-        if (($pending['invitation_id'] ?? null) !== null) {
-            $this->app->invitationService()?->markAcceptedInLogto((int) $user['id'], (string) $claims['sub']);
-        }
         return Response::redirect('/portal');
     }
 

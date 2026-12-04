@@ -17,6 +17,7 @@ return [
     // Veřejné kontakty provozovatele (stránka Kontakt). Prázdné = zobrazí se
     // poznámka „doplníme před spuštěním“. Vyplnit až po potvrzení klientem.
     'site' => [
+        'name' => 'Pod Buchlovem to chutná',   // název v e-mailech s pozvánkou
         'operator_name' => '',
         'contact_email' => '',
         'contact_phone' => '',
@@ -42,8 +43,13 @@ return [
         'm2m_app_secret' => '',
         // Logto Cloud: https://<tenant-id>.logto.app/api (stejný tenant jako endpoint)
         'management_resource' => 'https://<tenant-id>.logto.app/api',
-        // Organizace "Buchlovská spíž – členové" (Logto Console → Organizations, ID z detailu)
-        'members_organization_id' => '',
+    ],
+    // E-maily s pozvánkami (PHP mail(); na WEDOS přes jejich poštovní server).
+    // Odesílatel musí být adresa na doméně webu. Prázdné = e-maily se neposílají,
+    // správce po vytvoření pozvánky uvidí odkaz a pošle ho sám.
+    'mail' => [
+        'from_email' => '',                    // např. pozvanky@pobuchlovemtochutna.cz
+        'from_name' => 'Pod Buchlovem to chutná',
     ],
     // Denní úklid (docs/UKLID.md). Klíč pro adresu /cron/denni?klic=… – aspoň 32 náhodných
     // znaků, např. výstup: php -r "echo bin2hex(random_bytes(24));"  Prázdný = adresa vypnutá.

@@ -9,6 +9,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Http\Router;
 use App\Service\InvitationError;
+use App\Service\InvitationSent;
 use App\Service\InvitationService;
 
 /**
@@ -56,6 +57,9 @@ final class AdminController
             'invitations' => $this->app->invitations()->listForAdmin(),
             'roles' => InvitationService::ROLES,
             'configured' => $this->app->invitationService() !== null,
+            'mailConfigured' => $this->app->mailer() !== null,
+            // Odkaz s tokenem se ukáže jen jednou hned po vytvoření (nikam se neukládá).
+            'justSent' => $session->pull('invitation_sent'),
             'old' => $session->pull('old_input', []),
         ]);
     }
@@ -65,20 +69,17 @@ final class AdminController
         $admin = $this->admin();
         $email = (string) $request->input('email', '');
         $role = (string) $request->input('role', '');
-        return $this->run(function (InvitationService $service) use ($email, $role, $admin): string {
-            $service->invite($email, $role, (int) $admin['id']);
-            return 'Pozvánka pro ' . mb_strtolower(trim($email)) . ' byla odeslána. Platí 7 dní.';
-        }, ['email' => $email, 'role' => $role]);
+        return $this->run(
+            fn (InvitationService $service): InvitationSent => $service->invite($email, $role, (int) $admin['id']),
+            ['email' => $email, 'role' => $role]
+        );
     }
 
     /** @param array<string, string> $params */
     public function resendInvitation(Request $request, array $params): Response
     {
         $admin = $this->admin();
-        return $this->run(function (InvitationService $service) use ($params, $admin): string {
-            $service->resend((int) $params['id'], (int) $admin['id']);
-            return 'Nová pozvánka byla odeslána, původní odkaz už neplatí.';
-        });
+        return $this->run(fn (InvitationService $service): InvitationSent => $service->resend((int) $params['id'], (int) $admin['id']));
     }
 
     /** @param array<string, string> $params */
@@ -94,7 +95,7 @@ final class AdminController
     /**
      * Provede akci se službou pozvánek a vrátí se na přehled (Post/Redirect/Get).
      *
-     * @param callable(InvitationService): string $action
+     * @param callable(InvitationService): (string|InvitationSent) $action
      * @param array<string, string> $oldInput
      */
     private function run(callable $action, array $oldInput = []): Response
@@ -102,11 +103,19 @@ final class AdminController
         $session = $this->app->session();
         $service = $this->app->invitationService();
         if ($service === null) {
-            $session->flash('error', 'Pozvánky nejsou nastavené: v config.php chybí údaje Logto (M2M aplikace a ID organizace).');
+            $session->flash('error', 'Pozvánky nejsou nastavené: v config.php chybí údaje M2M aplikace Logto.');
             return Response::redirect('/admin/pozvanky');
         }
         try {
-            $session->flash('success', $action($service));
+            $result = $action($service);
+            if ($result instanceof InvitationSent) {
+                $session->set('invitation_sent', ['email' => $result->email, 'link' => $result->link, 'emailed' => $result->emailed]);
+                $result->emailed
+                    ? $session->flash('success', 'Pozvánka pro ' . $result->email . ' byla odeslána e-mailem. Platí 7 dní.')
+                    : $session->flash('error', 'Pozvánka pro ' . $result->email . ' je vytvořená, ale e-mail se nepodařilo odeslat. Pošlete odkaz níže sami.');
+            } else {
+                $session->flash('success', $result);
+            }
         } catch (InvitationError $e) {
             $session->flash('error', $e->getMessage());
             $session->set('old_input', $oldInput);

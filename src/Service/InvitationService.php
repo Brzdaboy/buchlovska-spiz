@@ -9,12 +9,15 @@ use App\Repository\AuditLog;
 use App\Repository\InvitationRepository;
 use App\Repository\UserRepository;
 use App\Support\Logger;
+use App\Support\Mailer;
 use PDO;
 use Throwable;
 
 /**
- * Pozvánky (SPECIFIKACE §4): admin zadá e-mail a roli, Logto pošle odkaz platný 7 dní.
- * Zdrojem pravdy je lokální tabulka invitations (ADR 001).
+ * Pozvánky (SPECIFIKACE §4): admin zadá e-mail a roli, aplikace pošle odkaz platný 7 dní.
+ * Odkaz nese jednorázový token Logto (registrace funguje i při vypnuté veřejné registraci).
+ * Zdrojem pravdy je lokální tabulka invitations (ADR 001). Logto Organizations se nepoužívají
+ * (ROZHODNUTI č. 13: bezplatný plán Logto).
  */
 final class InvitationService
 {
@@ -28,14 +31,15 @@ final class InvitationService
         private InvitationRepository $invitations,
         private AuditLog $audit,
         private LogtoManagement $logto,
-        private string $organizationId,
         private \Closure $linkBuilder,
         private Logger $logger,
+        private ?Mailer $mailer,
+        private string $siteName,
     ) {
     }
 
     /** @throws InvitationError */
-    public function invite(string $rawEmail, string $role, int $adminId): int
+    public function invite(string $rawEmail, string $role, int $adminId): InvitationSent
     {
         $email = mb_strtolower(trim($rawEmail));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
@@ -54,13 +58,13 @@ final class InvitationService
         }
 
         $userId = $user !== null ? (int) $user['id'] : null;
-        $invitationId = $this->sendNew($email, $role, $adminId, $userId);
-        $this->audit->record($adminId, 'invitation.created', 'invitation', $invitationId, ['role' => $role]);
-        return $invitationId;
+        $sent = $this->sendNew($email, $role, $adminId, $userId);
+        $this->audit->record($adminId, 'invitation.created', 'invitation', $sent->invitationId, ['role' => $role, 'emailed' => $sent->emailed]);
+        return $sent;
     }
 
     /** Opětovné odeslání = zrušení staré pozvánky a nová se stejným e-mailem a rolí. */
-    public function resend(int $invitationId, int $adminId): int
+    public function resend(int $invitationId, int $adminId): InvitationSent
     {
         $old = $this->invitations->findById($invitationId) ?? throw new InvitationError('Pozvánka neexistuje.');
         if (!in_array($old['status'], ['pending', 'expired'], true)) {
@@ -72,10 +76,10 @@ final class InvitationService
         }
         // Stará pozvánka se zruší ve stejné transakci jako vznik nové:
         // když odeslání selže, původní pozvánka zůstane platná.
-        $newId = $this->sendNew((string) $old['email'], (string) $old['role'], $adminId, (int) $user['id'], $invitationId);
+        $sent = $this->sendNew((string) $old['email'], (string) $old['role'], $adminId, (int) $user['id'], $invitationId);
         $this->revokeInLogto($old);
-        $this->audit->record($adminId, 'invitation.resent', 'invitation', $newId, ['previous_id' => $invitationId]);
-        return $newId;
+        $this->audit->record($adminId, 'invitation.resent', 'invitation', $sent->invitationId, ['previous_id' => $invitationId, 'emailed' => $sent->emailed]);
+        return $sent;
     }
 
     public function revoke(int $invitationId, int $adminId): void
@@ -89,21 +93,7 @@ final class InvitationService
         $this->audit->record($adminId, 'invitation.revoked', 'invitation', $invitationId);
     }
 
-    /** Po propojení účtu označí pozvánku jako přijatou i v Logto (nekritické). */
-    public function markAcceptedInLogto(int $userId, string $logtoUserId): void
-    {
-        $invitation = $this->invitations->findLatestAcceptedForUser($userId);
-        if ($invitation === null || !is_string($invitation['logto_invitation_id'])) {
-            return;
-        }
-        try {
-            $this->logto->acceptOrganizationInvitation($invitation['logto_invitation_id'], $logtoUserId);
-        } catch (Throwable $e) {
-            $this->logger->error('Pozvánku v Logto nelze označit jako přijatou: ' . $e->getMessage());
-        }
-    }
-
-    private function sendNew(string $email, string $role, int $adminId, ?int $existingUserId, ?int $replaceInvitationId = null): int
+    private function sendNew(string $email, string $role, int $adminId, ?int $existingUserId, ?int $replaceInvitationId = null): InvitationSent
     {
         $expiresAt = time() + self::VALIDITY_SECONDS;
 
@@ -121,18 +111,47 @@ final class InvitationService
 
             $oneTimeToken = $this->logto->createOneTimeToken($email, self::VALIDITY_SECONDS);
             $link = ($this->linkBuilder)($invitationId, $oneTimeToken['token']);
-            $logtoInvitationId = $this->logto->createOrganizationInvitation($this->organizationId, $email, $expiresAt, $link);
 
-            $this->invitations->setLogtoIds($invitationId, $logtoInvitationId, $oneTimeToken['id']);
+            $this->invitations->setOneTimeTokenId($invitationId, $oneTimeToken['id']);
             $this->pdo->commit();
-            return $invitationId;
         } catch (Throwable $e) {
             $this->pdo->rollBack();
             if ($oneTimeToken !== null) {
                 $this->safely(fn () => $this->logto->revokeOneTimeToken($oneTimeToken['id']));
             }
-            $this->logger->error('Pozvánku nelze odeslat: ' . $e->getMessage());
-            throw new InvitationError('Pozvánku se nepodařilo odeslat přes Logto. Zkuste to později; podrobnosti jsou v logu.');
+            $this->logger->error('Pozvánku nelze vytvořit: ' . $e->getMessage());
+            throw new InvitationError('Pozvánku se nepodařilo vytvořit (spojení s Logto). Zkuste to později; podrobnosti jsou v logu.');
+        }
+
+        // E-mail až po uložení: když nedojde, pozvánka platí a správce pošle odkaz sám.
+        return new InvitationSent($invitationId, $email, $link, $this->email($email, $role, $link));
+    }
+
+    private function email(string $email, string $role, string $link): bool
+    {
+        if ($this->mailer === null) {
+            return false;
+        }
+        $roleLabel = mb_strtolower(self::ROLES[$role] ?? '');
+        $body = <<<TXT
+            Dobrý den,
+
+            správce tržiště {$this->siteName} vás zve k registraci (role: {$roleLabel}).
+            Tržiště propojuje místní zemědělce z mikroregionu Buchlov se školami a školními jídelnami.
+
+            Registraci dokončíte na tomto odkazu. Platí 7 dní a lze ho použít jen jednou:
+            {$link}
+
+            Pokud jste pozvánku nečekali, e-mail prosím ignorujte.
+
+            {$this->siteName}
+            TXT;
+        try {
+            $this->mailer->send($email, 'Pozvánka do tržiště ' . $this->siteName, $body);
+            return true;
+        } catch (Throwable $e) {
+            $this->logger->error('E-mail s pozvánkou se nepodařilo odeslat: ' . $e->getMessage());
+            return false;
         }
     }
 
@@ -141,9 +160,6 @@ final class InvitationService
     {
         if (is_string($invitation['logto_one_time_token_id'] ?? null)) {
             $this->safely(fn () => $this->logto->revokeOneTimeToken($invitation['logto_one_time_token_id']));
-        }
-        if (is_string($invitation['logto_invitation_id'] ?? null)) {
-            $this->safely(fn () => $this->logto->revokeOrganizationInvitation($invitation['logto_invitation_id']));
         }
     }
 

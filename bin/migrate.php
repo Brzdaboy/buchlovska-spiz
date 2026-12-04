@@ -8,7 +8,7 @@ declare(strict_types=1);
  *   php bin/migrate.php           provede chybějící migrace
  *   php bin/migrate.php --status  vypíše stav
  *
- * Na hostingu bez SSH viz docs/DEPLOY-WEDOS.md (připravíme v kroku 13).
+ * Na hostingu bez SSH viz docs/NASAZENI-WEDOS.md (import build/instalace.sql).
  */
 
 if (PHP_SAPI !== 'cli') {

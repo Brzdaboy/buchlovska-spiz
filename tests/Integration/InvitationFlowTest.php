@@ -9,12 +9,14 @@ use App\Http\Request;
 use App\Http\Response;
 use Tests\AppFactory;
 use Tests\Support\FakeLogto;
+use Tests\Support\FakeMailer;
 
-/** Pozvánky: administrace -> Logto -> odkaz z e-mailu -> registrace -> účet. */
+/** Pozvánky: administrace -> jednorázový token Logto -> e-mail z aplikace -> registrace -> účet. */
 final class InvitationFlowTest extends DatabaseTestCase
 {
     protected bool $useTransaction = false;
     private FakeLogto $logto;
+    private FakeMailer $mailer;
     private App $app;
     private int $adminId;
 
@@ -22,6 +24,7 @@ final class InvitationFlowTest extends DatabaseTestCase
     {
         parent::setUp();
         $this->logto = new FakeLogto();
+        $this->mailer = new FakeMailer();
         $this->app = $this->newApp();
         $this->adminId = $this->createUser('admin', ['logto_user_id' => 'logto-admin', 'email' => 'admin@example.cz']);
     }
@@ -38,9 +41,8 @@ final class InvitationFlowTest extends DatabaseTestCase
                 'm2m_app_id' => 'm2m-id',
                 'm2m_app_secret' => 'm2m-secret',
                 'management_resource' => 'https://default.logto.app/api',
-                'members_organization_id' => 'org-clenove',
             ],
-        ], $this->logto);
+        ], $this->logto, $this->mailer);
     }
 
     private function signInAs(int $userId, string $role): void
@@ -80,7 +82,7 @@ final class InvitationFlowTest extends DatabaseTestCase
         $response = $this->invite('Farma@Example.cz');
 
         self::assertSame('/admin/pozvanky', $response->headers['Location']);
-        self::assertStringContainsString('byla odeslána', $this->flashes()['success'] ?? '');
+        self::assertStringContainsString('byla odeslána e-mailem', $this->flashes()['success'] ?? '');
 
         $user = $this->db()->query("SELECT * FROM users WHERE email = 'farma@example.cz'")->fetch();
         self::assertSame(['producer', 'invited', null], [$user['role'], $user['status'], $user['logto_user_id']]);
@@ -88,20 +90,28 @@ final class InvitationFlowTest extends DatabaseTestCase
         $inv = $this->invitationRow('farma@example.cz');
         self::assertSame('pending', $inv['status']);
         self::assertSame('ott-1', $inv['logto_one_time_token_id']);
-        self::assertSame('inv-2', $inv['logto_invitation_id']);
+        self::assertNull($inv['logto_invitation_id'], 'organizace Logto se nepoužívají');
         $validity = strtotime($inv['expires_at'] . ' UTC') - strtotime($inv['created_at'] . ' UTC');
         self::assertEqualsWithDelta(7 * 86400, $validity, 5, 'pozvánka platí 7 dní');
 
-        // Logto: jednorázový token na 7 dní a pozvánka s odkazem na náš web
+        // Logto: jen jednorázový token na 7 dní, žádná organizace
         $ott = $this->logto->managementCalls('POST', '/api/one-time-tokens')[0]['json'];
         self::assertSame(['email' => 'farma@example.cz', 'expiresIn' => 604800], $ott);
-        $orgInv = $this->logto->managementCalls('POST', '/api/organization-invitations')[0]['json'];
-        self::assertSame('org-clenove', $orgInv['organizationId']);
-        self::assertSame('farma@example.cz', $orgInv['invitee']);
-        self::assertSame(
-            'https://spiz.test/pozvanka?id=' . $inv['id'] . '&token=TOKEN1abcdefgh',
-            $orgInv['messagePayload']['link']
-        );
+        self::assertSame([], $this->logto->managementCalls('POST', '/api/organization'));
+
+        // E-mail z aplikace s odkazem na náš web
+        $link = 'https://spiz.test/pozvanka?id=' . $inv['id'] . '&token=TOKEN1abcdefgh';
+        self::assertCount(1, $this->mailer->sent);
+        self::assertSame('farma@example.cz', $this->mailer->sent[0]['to']);
+        self::assertSame('Pozvánka do tržiště Pod Buchlovem to chutná', $this->mailer->sent[0]['subject']);
+        self::assertStringContainsString($link, $this->mailer->sent[0]['body']);
+        self::assertStringContainsString('zemědělec / producent', $this->mailer->sent[0]['body']);
+
+        // Správce uvidí odkaz jednou na přehledu (záloha, kdyby e-mail nedošel); token se neukládá
+        $page = $this->app->handle(new Request('GET', '/admin/pozvanky'))->body;
+        self::assertStringContainsString(htmlspecialchars($link, ENT_QUOTES | ENT_HTML5), $page);
+        self::assertStringNotContainsString('TOKEN1', $this->app->handle(new Request('GET', '/admin/pozvanky'))->body, 'odkaz jen jednou');
+        self::assertSame(0, (int) $this->db()->query("SELECT COUNT(*) FROM invitations WHERE logto_one_time_token_id LIKE '%TOKEN%'")->fetchColumn());
         self::assertSame(1, (int) $this->db()->query("SELECT COUNT(*) FROM audit_log WHERE action = 'invitation.created'")->fetchColumn());
     }
 
@@ -148,13 +158,44 @@ final class InvitationFlowTest extends DatabaseTestCase
 
     public function testLogtoFailureLeavesNoHalfCreatedInvitation(): void
     {
-        $this->logto->failOrganizationInvitation = true;
+        $this->logto->failOneTimeToken = true;
         $this->invite();
 
-        self::assertStringContainsString('nepodařilo odeslat', $this->flashes()['error'] ?? '');
+        self::assertStringContainsString('nepodařilo vytvořit', $this->flashes()['error'] ?? '');
         self::assertSame(0, (int) $this->db()->query('SELECT COUNT(*) FROM invitations')->fetchColumn());
         self::assertSame(0, (int) $this->db()->query("SELECT COUNT(*) FROM users WHERE role = 'producer'")->fetchColumn());
-        self::assertCount(1, $this->logto->managementCalls('PUT', '/api/one-time-tokens/ott-1/status'), 'vytvořený token se v Logto zneplatní');
+        self::assertSame([], $this->mailer->sent);
+    }
+
+    public function testMailFailureKeepsInvitationAndShowsLinkToAdmin(): void
+    {
+        $this->mailer->fail = true;
+        $this->invite();
+
+        self::assertStringContainsString('e-mail se nepodařilo odeslat', $this->flashes()['error'] ?? '');
+        $inv = $this->invitationRow('farma@example.cz');
+        self::assertSame('pending', $inv['status'], 'pozvánka platí, správce pošle odkaz sám');
+        $page = $this->app->handle(new Request('GET', '/admin/pozvanky'))->body;
+        self::assertStringContainsString('Pošlete odkaz sami', $page);
+        self::assertStringContainsString('token=TOKEN1abcdefgh', $page);
+    }
+
+    public function testWithoutMailConfigTheLinkIsShownInstead(): void
+    {
+        $this->app = AppFactory::create([
+            'db' => self::dbConfig(),
+            'app' => ['var_dir' => sys_get_temp_dir() . '/bspiz-test-var-' . getmypid()],
+            'logto' => [
+                'endpoint' => FakeLogto::ENDPOINT, 'app_id' => FakeLogto::CLIENT_ID, 'app_secret' => FakeLogto::CLIENT_SECRET,
+                'm2m_app_id' => 'm2m-id', 'm2m_app_secret' => 'm2m-secret', 'management_resource' => 'https://default.logto.app/api',
+            ],
+        ], $this->logto);
+        self::assertNull($this->app->mailer());
+        $this->invite();
+
+        self::assertSame('pending', $this->invitationRow('farma@example.cz')['status']);
+        $page = $this->app->handle(new Request('GET', '/admin/pozvanky'))->body;
+        self::assertStringContainsString('token=TOKEN1abcdefgh', $page);
     }
 
     // --- znovu odeslat a zrušit --------------------------------------------------
@@ -172,15 +213,15 @@ final class InvitationFlowTest extends DatabaseTestCase
         self::assertNotSame($old['id'], $new['id']);
         self::assertSame('pending', $new['status']);
         self::assertCount(1, $this->logto->managementCalls('PUT', '/api/one-time-tokens/' . $old['logto_one_time_token_id'] . '/status'));
-        self::assertCount(1, $this->logto->managementCalls('PUT', '/api/organization-invitations/' . $old['logto_invitation_id'] . '/status'));
-        self::assertCount(2, $this->logto->managementCalls('POST', '/api/organization-invitations'), 'nový e-mail');
+        self::assertCount(2, $this->mailer->sent, 'nový e-mail');
+        self::assertStringContainsString('id=' . $new['id'] . '&', $this->mailer->sent[1]['body']);
     }
 
     public function testFailedResendKeepsOriginalInvitationValid(): void
     {
         $this->invite();
         $old = $this->invitationRow('farma@example.cz');
-        $this->logto->failOrganizationInvitation = true;
+        $this->logto->failOneTimeToken = true;
 
         $this->post('/admin/pozvanky/' . $old['id'] . '/znovu');
 
@@ -209,7 +250,7 @@ final class InvitationFlowTest extends DatabaseTestCase
         $this->post('/admin/pozvanky/' . $inv['id'] . '/zrusit');
 
         self::assertSame('revoked', $this->invitationRow('farma@example.cz')['status']);
-        self::assertCount(1, $this->logto->managementCalls('PUT', '/api/organization-invitations/' . $inv['logto_invitation_id'] . '/status'));
+        self::assertCount(1, $this->logto->managementCalls('PUT', '/api/one-time-tokens/' . $inv['logto_one_time_token_id'] . '/status'), 'token v Logto zneplatněn');
         self::assertSame(1, (int) $this->db()->query("SELECT COUNT(*) FROM audit_log WHERE action = 'invitation.revoked'")->fetchColumn());
     }
 
@@ -267,8 +308,6 @@ final class InvitationFlowTest extends DatabaseTestCase
 
         self::assertSame('/portal', $callback->headers['Location']);
         self::assertSame('accepted', $this->invitationRow('farma@example.cz')['status']);
-        $accept = $this->logto->managementCalls('PUT', '/api/organization-invitations/' . $inv['logto_invitation_id'] . '/status');
-        self::assertSame(['status' => 'Accepted', 'acceptedUserId' => 'logto-nova-farma'], $accept[0]['json'] ?? null);
 
         // Odkaz z e-mailu už znovu nepustí do registrace.
         $again = $this->app->handle(new Request('GET', '/pozvanka', ['id' => (string) $inv['id'], 'token' => 'TOKEN1abcdefgh']));

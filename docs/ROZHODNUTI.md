@@ -24,6 +24,12 @@ Při rozporu mají tato rozhodnutí přednost před `SPECIFIKACE.md`.
     - denní úklid spouští jen plánovaná úloha na WEDOS (docs/UKLID.md): prošlé záznamy → „Vypršelo“, nevyužité pozvánky 30 dní po vypršení pryč, logy po 90 dnech, archivované účty 3 roky po archivaci smazat úplně včetně účtu v Logto;
     - administrace upozorní, když úklid neproběhl déle než 2 dny.
 
+13. **Ostrý provoz (4. 12. 2026):**
+    - **Hosting:** WEDOS LowCost, doména `pobuchlovemtochutna.cz` (bez `www.`, `www.` se přesměrovává). Bez SSH: databáze se zakládá importem `instalace.sql` v phpMyAdminu (`bin/build-install-sql.php`), web se nahrává jako ZIP z `bin/build-release.php`. Postup: `docs/NASAZENI-WEDOS.md`.
+    - **Logto: produkční tenant v bezplatném plánu (Free).** Free nezahrnuje Organizations ani MFA (placené doplňky Pro), proto:
+      - **pozvánky bez Logto Organizations:** aplikace vytvoří jednorázový token v Logto a **e-mail s odkazem pošle sama** (PHP `mail()` přes WEDOS, odesílatel na doméně webu). Správce navíc jednou uvidí odkaz ke zkopírování, kdyby e-mail nedošel;
+      - **MFA se nepoužívá, ani pro administrátory** (varianta C zadavatele). Odchylka od SPECIFIKACE §5 trvá; lze doplnit později (placený doplněk Logto nebo ověření kódem přímo v aplikaci).
+
 ### Stavy nabídky i poptávky
 
 | Stav | Význam | Vidí ostatní? |
@@ -40,7 +46,7 @@ Měkké smazání je samostatný příznak `deleted_at`, ne stav.
 
 - Kód v GitHub repozitáři `Brzdaboy/buchlovska-spiz`.
 - Logto: vývojový tenant zakládá zadavatel; tajné klíče se neposílají do chatu.
-- WEDOS: tarif zatím neznámý; cílíme na PHP 8.1–8.4 a MariaDB 10.6+ / MySQL 8.
+- WEDOS: tarif LowCost (rozhodnutí č. 13); cílíme na PHP 8.1–8.4 a MariaDB 10.6+ / MySQL 8.
 - Práce po krocích; po každém kroku kontrola zadavatelem.
 
 ### Logto (dev tenant `https://vnac13.logto.app`)
@@ -49,7 +55,7 @@ Měkké smazání je samostatný příznak `deleted_at`, ne stav.
 - **Dvoufázové ověření (MFA) je vypnuté** na přání zadavatele, i pro administrátory.
   Odchyluje se to od SPECIFIKACE §5 a README („Administrátor používá vícefaktorové ověření“).
   Aplikace zatím MFA u adminů nevyžaduje; kontrola se dá později zapnout konfigurací.
-  Před produkcí doporučeno znovu posoudit.
+  Posouzeno 4. 12. 2026: MFA zůstává vypnuté i v produkci (rozhodnutí č. 13).
 
 ### Ke schválení klientem
 

@@ -9,6 +9,7 @@ use App\Security\Session;
 use App\Support\Config;
 use App\Support\HttpClient;
 use App\Support\Logger;
+use App\Support\Mailer;
 
 /** Sestaví aplikaci pro testy: session v poli, logy do dočasné složky. */
 final class AppFactory
@@ -26,7 +27,7 @@ final class AppFactory
     }
 
     /** @param array<string, mixed> $overrides */
-    public static function create(array $overrides = [], ?HttpClient $http = null): App
+    public static function create(array $overrides = [], ?HttpClient $http = null, ?Mailer $mailer = null): App
     {
         self::$sessionData = [];
         $data = &self::$sessionData;
@@ -38,6 +39,7 @@ final class AppFactory
             },
             dirname(__DIR__),
             $http,
+            $mailer,
         );
     }
 }

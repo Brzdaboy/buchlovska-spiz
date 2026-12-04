@@ -148,6 +148,13 @@ ul { padding-left: 1.2em; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); padding: 24px 28px; margin: 24px 0; }
 .card h2, .card h3 { margin-top: 0; }
 .placeholder-note { background: #fff7e0; border: 1px dashed #c9a646; border-radius: var(--radius); padding: 16px 20px; color: #5c4a14; }
+/* Odkaz pozvánky (zobrazí se jednou po vytvoření) */
+.invitation-link { border-color: var(--green); }
+.invitation-link.is-warning { border-color: #c9a646; background: #fffbea; }
+.invitation-link h2 { margin-top: 0; }
+.copy-row { display: flex; gap: 8px; align-items: stretch; }
+.copy-input { flex: 1; min-width: 0; font: 14px/1.4 ui-monospace, Consolas, monospace; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+@media (max-width: 560px) { .copy-row { flex-direction: column; } }
 .contact-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .contact-list dt { font-weight: 700; }
 .contact-list dd { margin: 0 0 12px; }

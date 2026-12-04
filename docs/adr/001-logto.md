@@ -1,5 +1,10 @@
 # ADR 001 — Integrace Logto
 
+> **Dodatek 4. 12. 2026 (ROZHODNUTI č. 13):** produkční tenant běží v bezplatném plánu Logto,
+> který nemá Organizations ani MFA. Pozvánky proto jdou **záložní variantou** popsanou níže:
+> jednorázový token z Logto + e-mail odeslaný aplikací (PHP `mail()` na WEDOS); organizační
+> pozvánky se nepoužívají. MFA pro adminy se nevynucuje. Části o organizacích níže jsou historické.
+
 - **Stav:** navrženo (12. 10. 2026), čeká na ruční ověření na vývojovém tenantu
 - **Kontext:** registrace jen na pozvánku platnou 7 dní, role zemědělec / škola / admin, admin s vícefaktorovým ověřením, hosting WEDOS (PHP 8.1+, bez Composeru na serveru).
 
