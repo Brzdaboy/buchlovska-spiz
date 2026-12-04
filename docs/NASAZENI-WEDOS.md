@@ -190,6 +190,24 @@ Běžně se nasazuje automaticky z GitHubu: `docs/NASAZOVANI.md`. Ruční postup
    `INSERT INTO schema_migrations (version, checksum) VALUES ('003_…', '<kontrolní součet>');`
    Kontrolní součet a přesný postup připravíme spolu s takovou změnou.
 
+## 10. Vlastní adresa přihlášení (prihlaseni.podbuchlovemtochutna.cz)
+
+Místo `wkof8i.logto.app` vidí lidé při přihlášení adresu na vaší doméně (Logto Free: 1 vlastní doména).
+
+1. Logto Console (tenant wkof8i) → **Custom domain** (Tenant settings → Domains) → zadejte
+   `prihlaseni.podbuchlovemtochutna.cz`. Logto ukáže záznam **CNAME** (a případně TXT).
+2. WEDOS → Domény → `podbuchlovemtochutna.cz` → **DNS záznamy** → přidejte přesně ty záznamy,
+   které Logto ukázalo (název `prihlaseni`, typ CNAME, hodnota od Logto).
+3. Počkejte, až Logto ukáže stav **Active** (ověření + certifikát, obvykle do hodiny).
+4. V `config.php` ostrého webu (a testu) změňte jen
+   `logto.endpoint` na `https://prihlaseni.podbuchlovemtochutna.cz`.
+   `logto.management_resource` **zůstává** `https://wkof8i.logto.app/api` (Management API
+   se vždy volá přes výchozí adresu tenantu). Redirect URI v Logto se nemění.
+5. Kontrola: `bin\check-config.php`, nahrát `config.php`, odhlásit se a přihlásit:
+   adresa přihlašovací stránky začíná `prihlaseni.podbuchlovemtochutna.cz`.
+
+Účty a hesla se nemění; lidé se jen jednou znovu přihlásí.
+
 ## Když něco nejde
 
 | Příznak | Kde hledat |

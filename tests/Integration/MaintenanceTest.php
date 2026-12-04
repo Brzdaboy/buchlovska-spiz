@@ -49,7 +49,7 @@ final class MaintenanceTest extends DatabaseTestCase
                 'app_secret' => FakeLogto::CLIENT_SECRET,
                 'm2m_app_id' => 'm2m-id',
                 'm2m_app_secret' => 'm2m-secret',
-                'management_resource' => 'https://default.logto.app/api',
+                'management_resource' => FakeLogto::ENDPOINT . '/api',
             ],
         ], $extra), $this->logto);
     }

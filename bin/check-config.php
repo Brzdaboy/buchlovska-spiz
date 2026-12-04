@@ -71,9 +71,13 @@ if ($get('app.env') !== 'production' || $get('app.debug') !== false) {
     $problems[] = 'app.env / app.debug: pro ostrý provoz production / false';
 }
 $endpoint = (string) $get('logto.endpoint');
-if (!preg_match('~^https://[a-z0-9]+\.logto\.app$~', $endpoint)) {
-    $problems[] = 'logto.endpoint: tvar https://xxxxxx.logto.app bez lomítka na konci';
-} elseif ($get('logto.management_resource') !== $endpoint . '/api') {
+$resource = (string) $get('logto.management_resource');
+if (!preg_match('~^https://[a-z0-9]+\.logto\.app$~', $endpoint)
+    && !preg_match('~^https://([a-z0-9-]+\.)+[a-z]{2,}$~', $endpoint)) {
+    $problems[] = 'logto.endpoint: tvar https://xxxxxx.logto.app nebo vlastní doména (https://prihlaseni.example.cz), bez lomítka na konci';
+} elseif (!preg_match('~^https://[a-z0-9]+\.logto\.app/api$~', $resource)) {
+    $problems[] = 'logto.management_resource: tvar https://<id tenantu>.logto.app/api (i při vlastní doméně)';
+} elseif (str_ends_with($endpoint, '.logto.app') && $resource !== $endpoint . '/api') {
     $problems[] = 'logto.management_resource: má být logto.endpoint + /api';
 }
 if (strlen((string) $get('cron.key')) < 32) {

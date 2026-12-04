@@ -245,7 +245,9 @@ final class App
         if ($this->oidc() === null || $id === '' || $secret === '' || !str_starts_with($resource, 'https://') || str_contains($resource, '<')) {
             return null;
         }
-        return new LogtoManagement($this->http, $endpoint, $id, $secret, $resource);
+        // Management API vždy přes výchozí adresu tenantu (https://<id>.logto.app, původ
+        // management_resource); přihlašování může běžet na vlastní doméně (logto.endpoint).
+        return new LogtoManagement($this->http, SecurityHeaders::originOf($resource) ?? $endpoint, $id, $secret, $resource);
     }
 
     /** Služba pozvánek, nebo null, pokud chybí nastavení Logto (M2M aplikace). */

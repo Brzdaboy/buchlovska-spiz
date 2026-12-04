@@ -40,7 +40,7 @@ final class InvitationFlowTest extends DatabaseTestCase
                 'app_secret' => FakeLogto::CLIENT_SECRET,
                 'm2m_app_id' => 'm2m-id',
                 'm2m_app_secret' => 'm2m-secret',
-                'management_resource' => 'https://default.logto.app/api',
+                'management_resource' => FakeLogto::ENDPOINT . '/api',
             ],
         ], $this->logto, $this->mailer);
     }
@@ -120,7 +120,7 @@ final class InvitationFlowTest extends DatabaseTestCase
         $this->invite();
         $tokenRequest = array_values(array_filter($this->logto->requests, static fn ($r) => ($r['form']['grant_type'] ?? '') === 'client_credentials'))[0];
         self::assertSame('Basic ' . base64_encode('m2m-id:m2m-secret'), $tokenRequest['headers']['Authorization']);
-        self::assertSame('https://default.logto.app/api', $tokenRequest['form']['resource']);
+        self::assertSame(FakeLogto::ENDPOINT . '/api', $tokenRequest['form']['resource']);
     }
 
     /** @return iterable<string, array{string, string, string}> */
@@ -187,7 +187,7 @@ final class InvitationFlowTest extends DatabaseTestCase
             'app' => ['var_dir' => sys_get_temp_dir() . '/bspiz-test-var-' . getmypid()],
             'logto' => [
                 'endpoint' => FakeLogto::ENDPOINT, 'app_id' => FakeLogto::CLIENT_ID, 'app_secret' => FakeLogto::CLIENT_SECRET,
-                'm2m_app_id' => 'm2m-id', 'm2m_app_secret' => 'm2m-secret', 'management_resource' => 'https://default.logto.app/api',
+                'm2m_app_id' => 'm2m-id', 'm2m_app_secret' => 'm2m-secret', 'management_resource' => FakeLogto::ENDPOINT . '/api',
             ],
         ], $this->logto);
         self::assertNull($this->app->mailer());
