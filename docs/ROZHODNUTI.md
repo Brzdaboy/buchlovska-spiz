@@ -30,6 +30,8 @@ Při rozporu mají tato rozhodnutí přednost před `SPECIFIKACE.md`.
       - **pozvánky bez Logto Organizations:** aplikace vytvoří jednorázový token v Logto a **e-mail s odkazem pošle sama** (PHP `mail()` přes WEDOS, odesílatel na doméně webu). Správce navíc jednou uvidí odkaz ke zkopírování, kdyby e-mail nedošel;
       - **MFA se nepoužívá, ani pro administrátory** (varianta C zadavatele). Odchylka od SPECIFIKACE §5 trvá; lze doplnit později (placený doplněk Logto nebo ověření kódem přímo v aplikaci).
 
+14. **Automatické zálohy (4. 12. 2026):** noční cron po úklidu uloží zálohu databáze do `var/backup` (drží se 14 dní) a jednou týdně ji pošle e-mailem správci jako ZIP zašifrovaný AES-256 (heslo jen v `config.php` a ve správci hesel). Bez hesla se e-mail neposílá. Postup a obnova: `docs/ZALOHY.md`. Do Zásad ochrany osobních údajů doplnit uchovávání záloh (text dodá zadavatel).
+
 ### Stavy nabídky i poptávky
 
 | Stav | Význam | Vidí ostatní? |

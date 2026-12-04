@@ -46,6 +46,8 @@ final class AdminController
             'users' => (new \App\Repository\AdminUserRepository($pdo))->activeCounts(),
             'pendingInvitations' => $pendingInvitations,
             'maintenance' => \App\Service\Maintenance::lastRun($this->app->maintenanceStateFile()),
+            'backup' => \App\Service\Backup::state($this->app->backupStateFile()),
+            'backupEmail' => $this->app->backup()->emailConfigured(),
         ]);
     }
 

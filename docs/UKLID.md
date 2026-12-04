@@ -17,6 +17,8 @@ nastavuje se to jednou jako **plánovaná úloha (cron) na WEDOS**.
 Smazané nabídky a poptávky se mažou hned při smazání autorem, ne až úklidem.
 Ukončené a vypršelé záznamy, které autor nesmaže, zůstávají.
 
+Stejná úloha po úklidu zálohuje databázi (viz `docs/ZALOHY.md`).
+
 ## Nastavení na WEDOS
 
 ### Varianta A – volání adresy (funguje na každém webhostingu)

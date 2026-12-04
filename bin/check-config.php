@@ -88,6 +88,20 @@ if ($from !== '') {
         $problems[] = "mail.from_email: má být adresa na doméně {$host}";
     }
 }
+$backupTo = trim((string) $get('backup.email_to'));
+$backupPassword = (string) $get('backup.password');
+if ($backupTo !== '' && !filter_var($backupTo, FILTER_VALIDATE_EMAIL)) {
+    $problems[] = 'backup.email_to: neplatná adresa';
+}
+if ($backupTo !== '' && (strlen($backupPassword) < 12 || str_contains($backupPassword, 'DOPLNIT'))) {
+    $problems[] = 'backup.password: aspoň 12 znaků (bez něj se týdenní záloha e-mailem neposílá)';
+}
+if ($backupTo !== '' && $from === '') {
+    $problems[] = 'mail.from_email: bez něj se týdenní záloha e-mailem neposílá';
+}
+if ($backupTo === '') {
+    echo "Upozornění: backup.email_to je prázdné – zálohy jen na serveru, bez týdenního e-mailu.\n";
+}
 if ((string) $get('logto.app_secret') !== '' && $get('logto.app_secret') === $get('logto.m2m_app_secret')) {
     $problems[] = 'logto.app_secret a logto.m2m_app_secret jsou stejné – každá aplikace má vlastní secret';
 }

@@ -31,6 +31,7 @@ try {
         echo "Úklid už běží.\n";
         exit(0);
     }
+    $report += $app->backup()->run(new DateTimeImmutable('now', new DateTimeZone('UTC')));
     foreach ($report as $name => $count) {
         echo "{$name}: {$count}\n";
     }

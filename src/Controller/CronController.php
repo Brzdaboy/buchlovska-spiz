@@ -42,6 +42,8 @@ final class CronController
         if ($report === null) {
             return Response::text("Úklid už běží.\n", 409);
         }
+        // Záloha až po úklidu (zálohují se už uklizená data); běží pod stejným zámkem jen jednou.
+        $report += $this->app->backup()->run(new DateTimeImmutable('now', new DateTimeZone('UTC')));
         $lines = array_map(static fn (string $k, int $v): string => "{$k}: {$v}", array_keys($report), $report);
         return Response::text("OK\n" . implode("\n", $lines) . "\n");
     }

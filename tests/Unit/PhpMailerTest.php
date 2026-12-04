@@ -51,4 +51,21 @@ final class PhpMailerTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         new PhpMailer("x@example.cz\nBcc: y@example.cz", 'X');
     }
+
+    public function testAttachmentMakesMultipartMessage(): void
+    {
+        $mailer = new PhpMailer('pozvanky@podbuchlovemtochutna.cz', 'Web');
+        $binary = random_bytes(300);
+        [, $body, $headers] = $mailer->compose('a@example.cz', 'Záloha', 'Text těla', ["zaloha \"x\"\r\n.zip" => $binary]);
+
+        self::assertMatchesRegularExpression('/^multipart\/mixed; boundary="(bspiz-[0-9a-f]+)"$/', $headers['Content-Type']);
+        self::assertArrayNotHasKey('Content-Transfer-Encoding', $headers);
+        preg_match('/boundary="([^"]+)"/', $headers['Content-Type'], $m);
+        $parts = explode('--' . $m[1], $body);
+        self::assertCount(4, $parts, 'preambule, text, příloha, závěr');
+        self::assertStringContainsString('filename="zaloha__x___.zip"', $parts[2], 'název bez uvozovek a zalomení');
+        $encoded = substr($parts[2], strpos($parts[2], "\r\n\r\n") + 4);
+        self::assertSame($binary, base64_decode(str_replace("\r\n", '', trim($encoded))));
+        self::assertSame('Text těla', base64_decode(str_replace("\r\n", '', trim(substr($parts[1], strpos($parts[1], "\r\n\r\n") + 4)))));
+    }
 }

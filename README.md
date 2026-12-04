@@ -5,7 +5,7 @@ Uzavřené B2B tržiště, které propojuje místní zemědělce mikroregionu Bu
 - **Zadání:** `docs/SPECIFIKACE.md` + rozhodnutí v `docs/ROZHODNUTI.md` (rozhodnutí mají přednost)
 - **Architektonická rozhodnutí:** `docs/adr/`
 - **Provoz:** WEDOS webhosting LowCost (https://podbuchlovemtochutna.cz), PHP 8.1+, MariaDB, přihlášení přes Logto Cloud (Free)
-- **Nasazení:** [docs/NASAZENI-WEDOS.md](docs/NASAZENI-WEDOS.md)
+- **Nasazení:** [docs/NASAZENI-WEDOS.md](docs/NASAZENI-WEDOS.md) · **Zálohy:** [docs/ZALOHY.md](docs/ZALOHY.md)
 
 ## Struktura
 

@@ -21,9 +21,9 @@ final class PhpMailer implements Mailer
         }
     }
 
-    public function send(string $to, string $subject, string $textBody): void
+    public function send(string $to, string $subject, string $textBody, array $attachments = []): void
     {
-        [$subjectHeader, $body, $headers] = $this->compose($to, $subject, $textBody);
+        [$subjectHeader, $body, $headers] = $this->compose($to, $subject, $textBody, $attachments);
         // -f nastaví obálkového odesílatele (Return-Path), aby e-mail neodcházel z adresy serveru.
         if (!mail($to, $subjectHeader, $body, $headers, '-f' . $this->fromEmail)) {
             throw new RuntimeException('Funkce mail() e-mail nepřijala k odeslání.');
@@ -33,9 +33,10 @@ final class PhpMailer implements Mailer
     /**
      * Sestaví zprávu (kvůli testům odděleně od samotného odeslání).
      *
+     * @param array<string, string> $attachments název souboru => obsah
      * @return array{0: string, 1: string, 2: array<string, string>} předmět, tělo, hlavičky
      */
-    public function compose(string $to, string $subject, string $textBody): array
+    public function compose(string $to, string $subject, string $textBody, array $attachments = []): array
     {
         if (!self::isSafeAddress($to)) {
             throw new InvalidArgumentException('Neplatná adresa příjemce.');
@@ -53,7 +54,23 @@ final class PhpMailer implements Mailer
             'Auto-Submitted' => 'auto-generated',
         ];
         $subjectHeader = mb_encode_mimeheader(str_replace(["\r", "\n"], ' ', $subject), 'UTF-8', 'B', "\r\n");
-        $body = rtrim(chunk_split(base64_encode(str_replace(["\r\n", "\r"], "\n", $textBody)), 76, "\r\n"));
+        $text = rtrim(chunk_split(base64_encode(str_replace(["\r\n", "\r"], "\n", $textBody)), 76, "\r\n"));
+        if ($attachments === []) {
+            return [$subjectHeader, $text, $headers];
+        }
+
+        $boundary = 'bspiz-' . bin2hex(random_bytes(12));
+        unset($headers['Content-Transfer-Encoding']);
+        $headers['Content-Type'] = 'multipart/mixed; boundary="' . $boundary . '"';
+        $parts = ["--{$boundary}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{$text}"];
+        foreach ($attachments as $name => $content) {
+            // Jen bezpečné znaky v názvu přílohy (žádné uvozovky ani zalomení v hlavičce).
+            $safe = preg_replace('/[^A-Za-z0-9._-]/', '_', (string) $name) ?: 'priloha';
+            $parts[] = "--{$boundary}\r\nContent-Type: application/octet-stream; name=\"{$safe}\"\r\n"
+                . "Content-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$safe}\"\r\n\r\n"
+                . rtrim(chunk_split(base64_encode($content), 76, "\r\n"));
+        }
+        $body = implode("\r\n", $parts) . "\r\n--{$boundary}--";
         return [$subjectHeader, $body, $headers];
     }
 

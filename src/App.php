@@ -24,6 +24,7 @@ use App\Repository\InvitationRepository;
 use App\Repository\ProfileRepository;
 use App\Repository\UserRepository;
 use App\Service\InvitationService;
+use App\Service\Backup;
 use App\Service\Maintenance;
 use App\Http\HttpException;
 use App\Http\Request;
@@ -184,6 +185,33 @@ final class App
     public function maintenanceStateFile(): string
     {
         return rtrim((string) $this->config->get('app.var_dir', $this->projectRoot . '/var'), '/') . '/cache/maintenance.json';
+    }
+
+    /** Soubor se stavem poslední zálohy (var/cache/backup.json). */
+    public function backupStateFile(): string
+    {
+        return $this->varDir() . '/cache/backup.json';
+    }
+
+    /** Noční záloha databáze do var/backup a týdenní šifrovaný e-mail (ROZHODNUTI č. 14). */
+    public function backup(): Backup
+    {
+        return new Backup(
+            $this->db->pdo(),
+            $this->varDir() . '/backup',
+            $this->backupStateFile(),
+            $this->logger,
+            $this->mailer(),
+            trim((string) $this->config->get('backup.email_to', '')),
+            (string) $this->config->get('backup.password', ''),
+            max(1, (int) $this->config->get('backup.keep_days', 14)),
+            $this->siteName(),
+        );
+    }
+
+    private function varDir(): string
+    {
+        return rtrim((string) $this->config->get('app.var_dir', $this->projectRoot . '/var'), '/');
     }
 
     /** Denní úklid: expirace záznamů a mazání dat podle zásad ochrany osobních údajů. */

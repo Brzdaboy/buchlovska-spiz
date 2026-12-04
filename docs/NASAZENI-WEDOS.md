@@ -83,6 +83,7 @@ počítači; soubory `*.local.php` git ignoruje a do balíčku se nedostanou) a 
 | `logto.management_resource` | `https://<id tenantu>.logto.app/api` |
 | `mail.from_email` / `mail.from_name` | `pozvanky@podbuchlovemtochutna.cz` / `Pod Buchlovem to chutná` |
 | `cron.key` | nový náhodný klíč, viz níže |
+| `backup.email_to` / `backup.password` | kam posílat týdenní zálohu / heslo k ní (viz `docs/ZALOHY.md`) |
 | `maintenance.delete_logto_accounts` | `true` |
 
 Náhodný klíč pro úklid vygenerujete:
@@ -171,11 +172,11 @@ Projděte v prohlížeči (ideálně v anonymním okně):
 
 ## 8. Zálohy
 
-LowCost **nemá denní zálohy s obnovou** (ty má až NoLimit Extra). Proto:
+Zálohy běží automaticky s noční úlohou z kroku 6: každou noc na server (14 dní) a jednou
+týdně e-mailem jako šifrovaný ZIP. Stačí v `config.php` vyplnit `backup.email_to`
+a `backup.password`. Podrobnosti a obnova: **`docs/ZALOHY.md`**.
 
-- **jednou týdně** (a vždy před aktualizací) v phpMyAdminu → databáze → **Export** →
-  formát SQL → uložte soubor k sobě, ideálně i mimo počítač (cloud, disk);
-- `config.php` mějte uložený ve správci hesel; soubory webu umíte kdykoli znovu sestavit.
+`config.php` mějte uložený ve správci hesel; soubory webu umíte kdykoli znovu sestavit.
 
 ## 9. Aktualizace webu
 

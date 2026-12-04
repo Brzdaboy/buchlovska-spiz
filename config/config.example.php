@@ -56,6 +56,14 @@ return [
     'cron' => [
         'key' => '',
     ],
+    // Zálohy databáze (docs/ZALOHY.md): každou noc do var/backup (drží se keep_days dní),
+    // jednou týdně e-mailem jako ZIP zašifrovaný heslem. Bez e-mailu a hesla (min. 12 znaků)
+    // se e-mail neposílá, zálohy na serveru běží vždy.
+    'backup' => [
+        'keep_days' => 14,
+        'email_to' => '',                      // kam posílat týdenní zálohu, např. váš e-mail
+        'password' => '',                      // heslo k ZIPu, dlouhé a náhodné; uložte do správce hesel
+    ],
     'maintenance' => [
         // Při smazání archivovaného účtu (3 roky po archivaci) smazat i účet v Logto.
         'delete_logto_accounts' => true,
