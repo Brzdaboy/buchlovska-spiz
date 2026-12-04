@@ -22,8 +22,8 @@ Postup práce: **změna na počítači → GitHub → test → stejný ZIP na os
 ## 1. WEDOS
 
 1. **Databáze:** webhosting → *Databáze* → založte druhou databázi MariaDB. Poznamenejte si
-   název, uživatele **admin** (`a…`) a **web** (`w…`) a hesla. Server bývá stejný
-   (`md424.wedos.net`).
+   název, uživatele **admin** (`a…`) a **web** (`w…`) a hesla. Opište si i **server**
+   z detailu databáze: nová databáze může být na **jiném** serveru než ostrá (`md…wedos.net`).
 2. **Složka:** přes FTP vytvořte `www/domains/test.podbuchlovemtochutna.cz/`.
    Subdoménu není potřeba nikde zakládat: DNS má záznam `*` a výchozí `www/.htaccess`
    od WEDOS směruje každou adresu do složky se stejným názvem.
@@ -48,7 +48,7 @@ Zkopírujte svůj **`config\produkce.local.php`** jako **`config\test.local.php`
 | Klíč | Hodnota pro test |
 |---|---|
 | `app.url` | `https://test.podbuchlovemtochutna.cz` |
-| `db.name` / `db.user` / `db.pass` | **nová** testovací databáze, uživatel **web** (`w…`) |
+| `db.host` / `db.name` / `db.user` / `db.pass` | **nová** testovací databáze (server z jejího detailu!), uživatel **web** (`w…`) |
 | `cron.key` | **jiný** náhodný klíč než na ostrém webu |
 | `backup.email_to` | prázdné (test se e-mailem nezálohuje) |
 | `stage.password` | heslo k testovací verzi, aspoň 12 znaků, uložte si ho do správce hesel |
@@ -98,6 +98,9 @@ změnili, se tím přepíše.
 3. `https://test.podbuchlovemtochutna.cz/config/config.php` → musí vrátit chybu 403.
 
 Heslo platí v prohlížeči 30 dní. Když heslo v `config.php` změníte, všichni ho musí zadat znovu.
+
+Když přihlášení skončí chybou 500 a v `var/log/app-….log` je `Access denied for user`,
+nesedí `db.host` (databáze je na jiném serveru) nebo heslo uživatele `w…`.
 
 ## Úklid (nepovinné)
 
