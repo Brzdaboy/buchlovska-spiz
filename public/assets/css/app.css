@@ -595,3 +595,7 @@ mark.todo { background: #fff1b8; color: #6b5310; padding: 0 4px; border-radius: 
 
 /* Nativní výběry (formuláře, filtry): vlastní šipka na stejném místě jako u řazení */
 select:not([multiple]) { -webkit-appearance: none; appearance: none; padding-right: 42px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%232f7446' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 16px 16px; cursor: pointer; }
+
+/* Testovací verze (stage.password v config.php) */
+.stage-banner { background: repeating-linear-gradient(-45deg, #f2c230 0 14px, #e7b41c 14px 28px); color: #2a2200; text-align: center; font-weight: 800; font-size: 13px; letter-spacing: .04em; padding: 6px 12px; }
+.stage-login { display: grid; gap: 16px; max-width: 420px; }

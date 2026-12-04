@@ -4,6 +4,7 @@
 /** @var string $content */
 /** @var string $currentPath */
 /** @var \App\Security\Session $session */
+/** @var string|null $stageLabel */
 $flashes = isset($session) ? $session->pullFlashes() : [];
 $currentPath ??= '/';
 // Jen podle session, bez dotazu do DB (veřejné stránky na databázi nesahají).
@@ -22,12 +23,16 @@ $current = static fn (string $path): string =>
     <title><?= e(($title ?? null) ? $title . ' · Buchlovská spíž' : 'Buchlovská spíž – místní potraviny pro školní jídelny') ?></title>
     <meta name="description" content="<?= e($description ?? 'Uzavřená platforma propojující místní zemědělce mikroregionu Buchlov se školami a školními jídelnami.') ?>">
     <meta name="theme-color" content="#1e5a36">
+    <?php if (!empty($stageLabel)): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/css/app.css">
     <script src="/assets/js/app.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+<?php if (!empty($stageLabel)): ?>
+<div class="stage-banner" role="note"><?= e($stageLabel) ?> · data se mohou kdykoli smazat</div>
+<?php endif; ?>
 <header class="site-header">
     <a class="brand" href="/" aria-label="Pod Buchlovem to chutná – úvod">
         <span class="brand-mark" aria-hidden="true">B</span>

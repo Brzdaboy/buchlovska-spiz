@@ -31,6 +31,7 @@ Při rozporu mají tato rozhodnutí přednost před `SPECIFIKACE.md`.
       - **MFA se nepoužívá, ani pro administrátory** (varianta C zadavatele). Odchylka od SPECIFIKACE §5 trvá; lze doplnit později (placený doplněk Logto nebo ověření kódem přímo v aplikaci).
 
 14. **Automatické zálohy (4. 12. 2026):** noční cron po úklidu uloží zálohu databáze do `var/backup` (drží se 14 dní) a jednou týdně ji pošle e-mailem správci jako ZIP zašifrovaný AES-256 (heslo jen v `config.php` a ve správci hesel). Bez hesla se e-mail neposílá. Postup a obnova: `docs/ZALOHY.md`. Do Zásad ochrany osobních údajů doplnit uchovávání záloh (text dodá zadavatel).
+15. **Testovací verze (4. 12. 2026):** `test.podbuchlovemtochutna.cz` na stejném hostingu, vlastní databáze, přihlášení přes vývojový tenant Logto `vnac13`. Celý web je za heslem (`stage.password` v `config.php`, formulář + cookie na 30 dní; cron je výjimka), žlutý pruh „TESTOVACÍ VERZE“, noindex a `[TEST]` v předmětu e-mailů. Postup: počítač → GitHub → test → stejný ZIP na ostrý web. Návod: `docs/TEST-VERZE.md`.
 
 ### Stavy nabídky i poptávky
 

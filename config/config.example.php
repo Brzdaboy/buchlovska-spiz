@@ -64,6 +64,12 @@ return [
         'email_to' => '',                      // kam posílat týdenní zálohu, např. váš e-mail
         'password' => '',                      // heslo k ZIPu, dlouhé a náhodné; uložte do správce hesel
     ],
+    // Testovací verze (docs/TEST-VERZE.md). Vyplněné heslo zapne ochranu celého webu heslem,
+    // pruh s nápisem nahoře, noindex a značku [TEST] v e-mailech. V produkci nechte prázdné.
+    'stage' => [
+        'password' => '',
+        'label' => 'TESTOVACÍ VERZE',
+    ],
     'maintenance' => [
         // Při smazání archivovaného účtu (3 roky po archivaci) smazat i účet v Logto.
         'delete_logto_accounts' => true,

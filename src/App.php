@@ -32,6 +32,7 @@ use App\Http\Response;
 use App\Http\Router;
 use App\Security\Csrf;
 use App\Security\SecurityHeaders;
+use App\Security\StageGate;
 use App\Security\Session;
 use App\Support\Config;
 use App\Support\CurlHttpClient;
@@ -103,6 +104,8 @@ final class App
             $this->view->share('csrf', $this->csrf);
             $this->view->share('session', $this->session);
             $this->view->share('currentPath', $request->path);
+            $this->view->share('stageLabel', $this->stage()->enabled()
+                ? (string) $this->config->get('stage.label', 'TESTOVACÍ VERZE') : null);
 
             if (!in_array($request->method, ['GET', 'HEAD', 'POST'], true)) {
                 throw HttpException::methodNotAllowed(['GET', 'HEAD', 'POST']);
@@ -113,7 +116,7 @@ final class App
                     throw HttpException::csrf();
                 }
             }
-            $response = $this->router->dispatch($request);
+            $response = $this->stageGate($request) ?? $this->router->dispatch($request);
         } catch (HttpException $e) {
             $response = $e->isRedirect()
                 ? new Response('', $e->status)
@@ -133,6 +136,9 @@ final class App
 
         if ($request->method === 'HEAD') {
             $response->body = '';
+        }
+        if ($this->stage()->enabled()) {
+            $response = $response->withHeader('X-Robots-Tag', 'noindex, nofollow');
         }
         return SecurityHeaders::apply(
             $response,
@@ -277,7 +283,56 @@ final class App
     /** Název webu v e-mailech. */
     public function siteName(): string
     {
-        return (string) $this->config->get('site.name', 'Pod Buchlovem to chutná');
+        $name = (string) $this->config->get('site.name', 'Pod Buchlovem to chutná');
+        return $this->stage()->enabled() ? $name . ' [TEST]' : $name;
+    }
+
+    public function stage(): StageGate
+    {
+        return new StageGate((string) $this->config->get('stage.password', ''), $this->config->isHttps());
+    }
+
+    /**
+     * Testovací verze: bez platné cookie vrátí formulář s heslem (401), po správném heslu
+     * nastaví cookie a přesměruje zpět. Null = pokračovat běžným směrováním.
+     */
+    private function stageGate(Request $request): ?Response
+    {
+        $gate = $this->stage();
+        if (!$gate->enabled() || $gate->isExempt($request->path)) {
+            return null;
+        }
+        $allowed = $gate->isAllowed($request);
+        if ($request->path === StageGate::LOGIN_PATH) {
+            if ($request->isPost() && !$allowed) {
+                if ($gate->checkPassword((string) $request->input('heslo', ''))) {
+                    $this->logger->info('Testovací verze: přístup povolen.', ['ip' => $request->clientIp]);
+                    return Response::redirect(StageGate::safeNext($request->input('next')))
+                        ->withHeader('Set-Cookie', $gate->cookieHeader());
+                }
+                $this->logger->info('Testovací verze: špatné heslo.', ['ip' => $request->clientIp]);
+                usleep((int) $this->config->get('stage.fail_delay_ms', 1000) * 1000);
+                return $this->stageLoginPage($request->input('next'), true);
+            }
+            return $allowed ? Response::redirect(StageGate::safeNext($request->query('next'))) : $this->stageLoginPage($request->query('next'), false);
+        }
+        if ($allowed) {
+            return null;
+        }
+        $next = $request->path;
+        if ($request->method === 'GET' && $request->query !== []) {
+            $next .= '?' . http_build_query($request->query);
+        }
+        return $this->stageLoginPage($request->method === 'GET' ? $next : '/', false);
+    }
+
+    private function stageLoginPage(?string $next, bool $failed): Response
+    {
+        return Response::html($this->view->render('stage/login', [
+            'title' => 'Testovací verze',
+            'next' => StageGate::safeNext($next),
+            'failed' => $failed,
+        ]), 401);
     }
 
     public function profiles(): ProfileRepository

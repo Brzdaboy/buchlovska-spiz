@@ -88,6 +88,13 @@ if ($from !== '') {
         $problems[] = "mail.from_email: má být adresa na doméně {$host}";
     }
 }
+$stagePassword = (string) $get('stage.password');
+if ($stagePassword !== '' && strlen($stagePassword) < 12) {
+    $problems[] = 'stage.password: aspoň 12 znaků';
+}
+if ($stagePassword !== '') {
+    echo "Upozornění: stage.password je vyplněné – web běží jako TESTOVACÍ VERZE (pro produkci nechte prázdné).\n";
+}
 $backupTo = trim((string) $get('backup.email_to'));
 $backupPassword = (string) $get('backup.password');
 if ($backupTo !== '' && !filter_var($backupTo, FILTER_VALIDATE_EMAIL)) {
