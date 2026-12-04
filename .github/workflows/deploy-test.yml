@@ -1,0 +1,53 @@
+name: Nasadit na test
+
+# Po každém úspěšném CI na větvi main nahraje web na test.podbuchlovemtochutna.cz.
+# FTP účet z tajemství FTP_TEST_* smí jen do složky testu (docs/NASAZOVANI.md).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          coverage: none
+
+      - name: Balíček webu
+        run: |
+          php bin/build-release.php
+          mkdir release && unzip -q build/buchlovska-spiz-wedos.zip -d release
+
+      - name: Nahrání přes FTPS
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65 # v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_TEST_USER }}
+          password: ${{ secrets.FTP_TEST_PASSWORD }}
+          protocol: ftps
+          local-dir: ./release/
+          server-dir: ./
+          # Jen pojistka: tyto soubory v balíčku nejsou a na serveru se nikdy nemažou.
+          exclude: |
+            config/config.php
+            var/backup/**
+            var/cache/**
+            var/log/**

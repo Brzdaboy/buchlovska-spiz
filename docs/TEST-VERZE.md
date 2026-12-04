@@ -108,6 +108,8 @@ jen administrace upozorní, že úklid neběží.
 
 ## Aktualizace
 
+Nové verze se na test nahrávají samy z GitHubu (`docs/NASAZOVANI.md`). Ručně:
+
 Nová verze jde nejdřív sem (stejně jako `docs/NASAZENI-WEDOS.md`, krok 9, jen do složky
 `test.podbuchlovemtochutna.cz`), a když je v pořádku, **stejný ZIP** na ostrý web.
 Nová migrace se nejdřív vyzkouší na čerstvé kopii ostrých dat v testu.

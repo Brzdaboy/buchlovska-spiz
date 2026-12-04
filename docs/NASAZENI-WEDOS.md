@@ -180,6 +180,8 @@ a `backup.password`. Podrobnosti a obnova: **`docs/ZALOHY.md`**.
 
 ## 9. Aktualizace webu
 
+Běžně se nasazuje automaticky z GitHubu: `docs/NASAZOVANI.md`. Ruční postup (záloha):
+
 1. Na počítači: `C:\xampp\php\php.exe bin\build-release.php` a rozbalit.
 2. Nahrajte přes FTP složky `public`, `src`, `templates` a soubor `.htaccess` (přepsat).
    `config/config.php` a `var/` **nepřepisujte** (ZIP `config.php` neobsahuje).
