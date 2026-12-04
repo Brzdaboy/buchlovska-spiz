@@ -204,6 +204,14 @@ final class MaintenanceTest extends DatabaseTestCase
         self::assertSame([], $this->logto->managementCalls('DELETE', '/api/users/'));
     }
 
+    public function testStageVersionNeverDeletesLogtoAccounts(): void
+    {
+        $this->app = $this->newApp(['stage' => ['password' => 'testovaci-heslo-123']]);
+        $this->archivedProducer('2023-01-01 10:00:00');
+        self::assertSame(1, $this->cleanup()['removed_accounts'], 'v testovací databázi se smaže');
+        self::assertSame([], $this->logto->managementCalls('DELETE', '/api/users/'), 'v Logto ne');
+    }
+
     // --- 5. logy a stav ---------------------------------------------------------------------
 
     public function testRemovesLogFilesOlderThanNinetyDays(): void

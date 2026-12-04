@@ -69,6 +69,9 @@ return [
     'stage' => [
         'password' => '',
         'label' => 'TESTOVACÍ VERZE',
+        // Testovací verze posílá e-maily JEN na tyto adresy (ostatní se neodešlou, správce
+        // uvidí odkaz ke zkopírování). Chrání skutečné členy v kopii ostrých dat.
+        'mail_allow' => [],
     ],
     'maintenance' => [
         // Při smazání archivovaného účtu (3 roky po archivaci) smazat i účet v Logto.

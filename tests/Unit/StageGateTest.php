@@ -128,6 +128,28 @@ final class StageGateTest extends TestCase
         self::assertSame('Pod Buchlovem to chutná', AppFactory::create()->siteName());
     }
 
+    public function testStageSendsMailOnlyToAllowedAddresses(): void
+    {
+        $fake = new \Tests\Support\FakeMailer();
+        $app = AppFactory::create(['stage' => ['password' => self::PASSWORD, 'mail_allow' => ['Spravce@Example.cz']]], null, $fake);
+        $mailer = $app->mailer();
+        self::assertNotNull($mailer);
+        $mailer->send('spravce@example.cz', 'a', 'b');
+        try {
+            $mailer->send('farma@example.cz', 'a', 'b');
+            self::fail('Neodeslat na nepovolenou adresu.');
+        } catch (\RuntimeException) {
+        }
+        self::assertSame(['spravce@example.cz'], array_column($fake->sent, 'to'));
+    }
+
+    public function testWithoutStageMailerIsUnrestricted(): void
+    {
+        $fake = new \Tests\Support\FakeMailer();
+        AppFactory::create([], null, $fake)->mailer()?->send('farma@example.cz', 'a', 'b');
+        self::assertCount(1, $fake->sent);
+    }
+
     private function csrfToken(): string
     {
         $session = new \App\Security\Session(AppFactory::$sessionData);

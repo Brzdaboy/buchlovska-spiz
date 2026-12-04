@@ -42,6 +42,7 @@ use App\Support\ErrorHandler;
 use App\Support\Logger;
 use App\Support\Mailer;
 use App\Support\PhpMailer;
+use App\Support\StageMailer;
 use App\View\View;
 use Closure;
 use Throwable;
@@ -229,7 +230,8 @@ final class App
             $this->maintenanceStateFile(),
             $this->logger,
             $this->logtoManagement(),
-            (bool) $this->config->get('maintenance.delete_logto_accounts', true),
+            // Testovací verze může běžet s ostrým Logto tenantem: účty v Logto nikdy nemazat.
+            (bool) $this->config->get('maintenance.delete_logto_accounts', true) && !$this->stage()->enabled(),
         );
     }
 
@@ -270,14 +272,18 @@ final class App
     /** Odesílání e-mailů, nebo null, pokud v config.php chybí mail.from_email. */
     public function mailer(): ?Mailer
     {
-        if ($this->mailer !== null) {
-            return $this->mailer;
+        if ($this->mailer === null) {
+            $from = trim((string) $this->config->get('mail.from_email', ''));
+            if ($from === '') {
+                return null;
+            }
+            $this->mailer = new PhpMailer($from, (string) $this->config->get('mail.from_name', $this->siteName()));
         }
-        $from = trim((string) $this->config->get('mail.from_email', ''));
-        if ($from === '') {
-            return null;
+        if ($this->stage()->enabled()) {
+            $allowed = $this->config->get('stage.mail_allow', []);
+            return new StageMailer($this->mailer, is_array($allowed) ? $allowed : []);
         }
-        return $this->mailer = new PhpMailer($from, (string) $this->config->get('mail.from_name', $this->siteName()));
+        return $this->mailer;
     }
 
     /** Název webu v e-mailech. */

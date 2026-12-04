@@ -94,6 +94,17 @@ if ($stagePassword !== '' && strlen($stagePassword) < 12) {
 }
 if ($stagePassword !== '') {
     echo "Upozornění: stage.password je vyplněné – web běží jako TESTOVACÍ VERZE (pro produkci nechte prázdné).\n";
+    $allow = $get('stage.mail_allow');
+    if (!is_array($allow) || $allow === []) {
+        echo "Upozornění: stage.mail_allow je prázdné – testovací verze nepošle žádný e-mail.\n";
+    } else {
+        foreach ($allow as $address) {
+            if (!is_string($address) || !filter_var(trim($address), FILTER_VALIDATE_EMAIL)) {
+                $problems[] = 'stage.mail_allow: neplatná adresa';
+                break;
+            }
+        }
+    }
 }
 $backupTo = trim((string) $get('backup.email_to'));
 $backupPassword = (string) $get('backup.password');
