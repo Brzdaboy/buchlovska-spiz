@@ -208,6 +208,17 @@ Místo `wkof8i.logto.app` vidí lidé při přihlášení adresu na vaší domé
 
 Účty a hesla se nemění; lidé se jen jednou znovu přihlásí.
 
+### Vzhled přihlašovací stránky
+
+Logto Console → **Sign-in experience** → **Branding**:
+
+- **Brand color** `#1e5a36`, pro tmavý režim `#a7c65b` (nebo tmavý režim vypnout);
+- **App logo** `docs/logto/logo-prihlaseni-light.png`, **logo pro tmavý režim** `docs/logto/logo-prihlaseni-dark.png`;
+- **Favicon** `public/assets/favicon.svg` (pokud Logto SVG nepřijme, stačí vynechat).
+
+**Content → Languages:** výchozí jazyk **Čeština (cs)**. Web navíc posílá `ui_locales=cs`,
+takže stránka je česky i v prohlížeči nastaveném na jiný jazyk.
+
 ## Když něco nejde
 
 | Příznak | Kde hledat |

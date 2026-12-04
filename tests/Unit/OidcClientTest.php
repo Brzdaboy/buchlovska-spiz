@@ -129,6 +129,7 @@ final class OidcClientTest extends TestCase
 
         self::assertStringStartsWith(FakeLogto::ENDPOINT . '/oidc/auth?', $url);
         self::assertSame(FakeLogto::CLIENT_ID, $q['client_id']);
+        self::assertSame('cs', $q['ui_locales']);
         self::assertSame('https://spiz.test/callback', $q['redirect_uri']);
         self::assertSame('code', $q['response_type']);
         self::assertSame('stav', $q['state']);

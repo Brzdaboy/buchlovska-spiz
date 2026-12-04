@@ -46,6 +46,8 @@ final class OidcClient
             'code_challenge' => self::codeChallenge($codeVerifier),
             'code_challenge_method' => 'S256',
             'prompt' => 'consent',
+            // Přihlašovací stránka Logto vždy česky (Logto má češtinu vestavěnou).
+            'ui_locales' => 'cs',
         ];
         return $this->meta('authorization_endpoint') . '?' . http_build_query($params + $extraParams, '', '&', PHP_QUERY_RFC3986);
     }
