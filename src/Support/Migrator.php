@@ -57,10 +57,61 @@ final class Migrator
         return $result;
     }
 
+    /**
+     * Celý instalační skript pro import do prázdné databáze (phpMyAdmin na hostingu bez SSH).
+     * Obsahuje všechny migrace a zapíše je jako provedené se stejnými kontrolními součty,
+     * jaké by zapsal migrate(), takže pozdější migrace navážou. Volitelně založí administrátora
+     * ve stavu „invited“ (aktivuje se prvním přihlášením přes Logto se stejným e-mailem).
+     */
+    public static function installScript(string $directory, ?string $adminEmail = null): string
+    {
+        $out = [
+            '-- Buchlovská spíž – instalace databáze (vygenerováno bin/build-install-sql.php)',
+            '-- Importujte JEDNOU do prázdné databáze. Neupravujte ručně.',
+            '',
+            'SET NAMES utf8mb4;',
+            '',
+            'CREATE TABLE IF NOT EXISTS schema_migrations (',
+            '  version VARCHAR(100) PRIMARY KEY,',
+            '  checksum CHAR(64) NOT NULL,',
+            '  applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;',
+        ];
+        foreach (self::availableIn($directory) as $version => $file) {
+            $sql = (string) file_get_contents($file);
+            $out[] = '';
+            $out[] = '-- ---------------------------------------------------------------------------';
+            $out[] = '-- Migrace ' . $version;
+            $out[] = '-- ---------------------------------------------------------------------------';
+            foreach (self::splitStatements($sql) as $statement) {
+                $out[] = $statement . ';';
+            }
+            $out[] = "INSERT INTO schema_migrations (version, checksum) VALUES ('{$version}', '" . hash('sha256', $sql) . "');";
+        }
+        if ($adminEmail !== null) {
+            $email = mb_strtolower(trim($adminEmail));
+            // Bez uvozovek a zpětných lomítek, aby e-mail nemohl rozbít SQL.
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\'"\\\\`]/', $email)) {
+                throw new RuntimeException('Neplatný e-mail administrátora.');
+            }
+            $out[] = '';
+            $out[] = '-- Účet administrátora (aktivuje se prvním přihlášením přes Logto se stejným ověřeným e-mailem)';
+            $out[] = "INSERT INTO users (email, role, status) VALUES ('{$email}', 'admin', 'invited');";
+            $out[] = "INSERT INTO audit_log (actor_user_id, action, target_type, target_id) VALUES (NULL, 'user.admin_created_install', 'user', LAST_INSERT_ID());";
+        }
+        return implode("\n", $out) . "\n";
+    }
+
     /** @return array<string, string> verze => cesta, seřazeno */
     private function available(): array
     {
-        $files = glob($this->directory . '/*.sql') ?: [];
+        return self::availableIn($this->directory);
+    }
+
+    /** @return array<string, string> verze => cesta, seřazeno */
+    private static function availableIn(string $directory): array
+    {
+        $files = glob($directory . '/*.sql') ?: [];
         $result = [];
         foreach ($files as $file) {
             $name = basename($file, '.sql');

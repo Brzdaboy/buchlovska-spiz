@@ -4,11 +4,23 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Přesměrování skládají adresu z THE_REQUEST (původní řádek požadavku): na WEDOS
+    # jde požadavek přes www/domains/<doména>/public/ a REQUEST_URI by obsahovalo
+    # tuto vnitřní cestu. Bere se jen cesta bez „?…“; dotaz Apache připojí sám
+    # (zachycený otazník by novější Apache odmítl jako nebezpečný, chyba 403).
+
+    # Jedna adresa webu bez „www.“ (jinak by přihlášení přes Logto skončilo chybou:
+    # návrat z Logto míří na adresu z config.php a cookie z www. by tam chyběla)
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteCond %1##%{THE_REQUEST} ^(.+)##\S+\s([^?\s]*)
+    RewriteRule ^ https://%1%2 [R=301,L,NE]
+
     # Vynutit HTTPS (za proxy WEDOS se řídí hlavičkou X-Forwarded-Proto)
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
     RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+    RewriteCond %{THE_REQUEST} ^\S+\s([^?\s]*)
+    RewriteRule ^ https://%{HTTP_HOST}%1 [R=301,L,NE]
 
     # Front controller
     RewriteCond %{REQUEST_FILENAME} !-f

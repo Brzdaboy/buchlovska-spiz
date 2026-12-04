@@ -7,6 +7,10 @@
 # Běhová data
 /var/*
 !/var/.gitkeep
+!/var/.htaccess
+
+# Balíčky pro nasazení (bin/build-release.php)
+/build/
 
 # Nástroje
 /vendor/
