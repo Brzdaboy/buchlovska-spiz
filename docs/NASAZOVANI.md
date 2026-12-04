@@ -17,10 +17,10 @@ ani únik hesla z GitHubu neohrozí zbytek hostingu.
 
 | Účet | Složka |
 |---|---|
-| např. `nasazeni-test` | `www/domains/test.podbuchlovemtochutna.cz` |
-| např. `nasazeni-ostry` | `www/domains/podbuchlovemtochutna.cz` |
+| např. `deploytest` (celý login `w408937_deploytest`) | `/www/domains/test.podbuchlovemtochutna.cz` |
+| např. `deployostry` | `/www/domains/podbuchlovemtochutna.cz` |
 
-Hesla vygenerujte dlouhá a náhodná. Účty nechte **odemčené** (zamčený účet GitHub nepustí).
+Login smí mít jen písmena a číslice. Heslo pošle WEDOS e-mailem. Účty nechte **odemčené** (zamčený účet GitHub nepustí).
 Poznamenejte si adresu FTP serveru (tvar `123456.w12.wedos.net`) a celá uživatelská jména,
 jak je WEDOS zobrazí.
 
