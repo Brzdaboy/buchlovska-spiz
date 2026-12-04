@@ -84,8 +84,14 @@ if ($from !== '') {
     $host = (string) parse_url($url, PHP_URL_HOST);
     if (!filter_var($from, FILTER_VALIDATE_EMAIL)) {
         $problems[] = 'mail.from_email: neplatná adresa';
-    } elseif ($host !== '' && !str_ends_with($from, '@' . $host)) {
-        $problems[] = "mail.from_email: má být adresa na doméně {$host}";
+    } elseif ($host !== '') {
+        // Adresa na doméně webu nebo na nadřazené doméně (test.example.cz smí posílat z example.cz).
+        $mailDomain = strtolower(substr($from, strrpos($from, '@') + 1));
+        $okDomain = substr_count($mailDomain, '.') >= 1
+            && ($mailDomain === strtolower($host) || str_ends_with(strtolower($host), '.' . $mailDomain));
+        if (!$okDomain) {
+            $problems[] = "mail.from_email: má být adresa na doméně {$host}";
+        }
     }
 }
 $stagePassword = (string) $get('stage.password');
