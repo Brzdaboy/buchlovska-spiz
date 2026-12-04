@@ -25,7 +25,7 @@ Při rozporu mají tato rozhodnutí přednost před `SPECIFIKACE.md`.
     - administrace upozorní, když úklid neproběhl déle než 2 dny.
 
 13. **Ostrý provoz (4. 12. 2026):**
-    - **Hosting:** WEDOS LowCost, doména `pobuchlovemtochutna.cz` (bez `www.`, `www.` se přesměrovává). Bez SSH: databáze se zakládá importem `instalace.sql` v phpMyAdminu (`bin/build-install-sql.php`), web se nahrává jako ZIP z `bin/build-release.php`. Postup: `docs/NASAZENI-WEDOS.md`.
+    - **Hosting:** WEDOS LowCost, doména `podbuchlovemtochutna.cz` (bez `www.`, `www.` se přesměrovává). Bez SSH: databáze se zakládá importem `instalace.sql` v phpMyAdminu (`bin/build-install-sql.php`), web se nahrává jako ZIP z `bin/build-release.php`. Postup: `docs/NASAZENI-WEDOS.md`.
     - **Logto: produkční tenant v bezplatném plánu (Free).** Free nezahrnuje Organizations ani MFA (placené doplňky Pro), proto:
       - **pozvánky bez Logto Organizations:** aplikace vytvoří jednorázový token v Logto a **e-mail s odkazem pošle sama** (PHP `mail()` přes WEDOS, odesílatel na doméně webu). Správce navíc jednou uvidí odkaz ke zkopírování, kdyby e-mail nedošel;
       - **MFA se nepoužívá, ani pro administrátory** (varianta C zadavatele). Odchylka od SPECIFIKACE §5 trvá; lze doplnit později (placený doplněk Logto nebo ověření kódem přímo v aplikaci).

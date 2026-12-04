@@ -1,6 +1,6 @@
 # Nasazení na WEDOS (ostrý provoz)
 
-Web: **https://pobuchlovemtochutna.cz** · hosting **WEDOS LowCost** · přihlášení **Logto Cloud (plán Free)**.
+Web: **https://podbuchlovemtochutna.cz** · hosting **WEDOS LowCost** · přihlášení **Logto Cloud (plán Free)**.
 Rozhodnutí k tomu: `docs/ROZHODNUTI.md` č. 13.
 
 Postup je pro hosting **bez příkazové řádky** (SSH): databáze se založí importem souboru
@@ -17,15 +17,19 @@ Co budete potřebovat: přístup do administrace WEDOS a do Logto Console, FTP k
 
 ## 1. WEDOS: příprava webhostingu
 
-1. **Doména:** v administraci WEDOS ověřte, že doména `pobuchlovemtochutna.cz` míří na váš
+1. **Doména:** v administraci WEDOS ověřte, že doména `podbuchlovemtochutna.cz` míří na váš
    webhosting (u domény registrované u WEDOS se to obvykle nastaví samo).
-2. **PHP:** webhosting → *Konfigurace PHP* → verze **PHP 8.3** (stačí 8.1 a novější).
+2. **PHP:** webhosting → *Konfigurace PHP* → verze **PHP 8.4** (web je otestovaný na 8.1–8.4;
+   na novější verzi přejděte, až ji projdou testy).
 3. **Databáze:** webhosting → *Databáze* → založte novou databázi **MariaDB**.
-   Poznamenejte si **server** (např. `md123.wedos.net`), **název databáze**, **uživatele**
-   a **heslo**. Kódování nechte výchozí; tabulky si nastaví `utf8mb4` samy.
+   WEDOS založí dva uživatele: **admin** (`a…`, plná práva) a **web** (`w…`, jen čtení a zápis dat).
+   Admina použijete jen v phpMyAdminu (instalace, zálohy), do `config.php` patří **web**:
+   kdyby někdo web napadl, nemůže měnit ani mazat tabulky.
+   Poznamenejte si **server** (např. `md424.wedos.net`), **název databáze**, oba uživatele
+   a hesla. Kódování nechte výchozí; tabulky si nastaví `utf8mb4` samy.
 4. **HTTPS:** webhosting → *HTTPS / SSL* → zapněte certifikát **Let's Encrypt** pro
-   `pobuchlovemtochutna.cz` i `www.pobuchlovemtochutna.cz`.
-5. **E-mail odesílatele:** založte schránku nebo alias **`pozvanky@pobuchlovemtochutna.cz`**
+   `podbuchlovemtochutna.cz` i `www.podbuchlovemtochutna.cz`.
+5. **E-mail odesílatele:** založte schránku nebo alias **`pozvanky@podbuchlovemtochutna.cz`**
    (pozvánky odcházejí z této adresy; lidé na ni mohou odpovědět).
 6. **FTP:** v detailu webhostingu najdete adresu FTP serveru, uživatele a heslo.
 
@@ -43,8 +47,8 @@ Vývojový tenant `vnac13` zůstane na zkoušení. Pro ostrý provoz:
    Logto přes něj posílá kódy pro **obnovu hesla**. Pozvánky už neposílá (posílá je web).
 4. **Applications → Create application → Traditional web → PHP** (bez štítku *Third-party*),
    název např. *Pod Buchlovem to chutná*:
-   - **Redirect URI:** `https://pobuchlovemtochutna.cz/callback`
-   - **Post sign-out redirect URI:** `https://pobuchlovemtochutna.cz/`
+   - **Redirect URI:** `https://podbuchlovemtochutna.cz/callback`
+   - **Post sign-out redirect URI:** `https://podbuchlovemtochutna.cz/`
    - **App ID** a **App secret** → do `config.php` (`logto.app_id`, `logto.app_secret`).
 5. **Applications → Create application → Machine-to-machine**, např. *Pod Buchlovem – správa*:
    při vytvoření jí přiřaďte roli s přístupem k **Logto Management API**
@@ -69,15 +73,15 @@ počítači; soubory `*.local.php` git ignoruje a do balíčku se nedostanou) a 
 
 | Klíč | Hodnota |
 |---|---|
-| `app.url` | `https://pobuchlovemtochutna.cz` (bez lomítka na konci) |
+| `app.url` | `https://podbuchlovemtochutna.cz` (bez lomítka na konci) |
 | `app.env` / `app.debug` | `production` / `false` |
 | `site.*` | kontakty provozovatele, až je dodáte (prázdné = poznámka „doplníme“) |
-| `db.host` / `db.name` / `db.user` / `db.pass` | údaje z kroku 1.3 (`port` 3306) |
+| `db.host` / `db.name` / `db.user` / `db.pass` | údaje z kroku 1.3, uživatel **web** (`w…`); `port` 3306 |
 | `logto.endpoint` | adresa produkčního tenantu, např. `https://abc123.logto.app` |
 | `logto.app_id` / `logto.app_secret` | z kroku 2.4 |
 | `logto.m2m_app_id` / `logto.m2m_app_secret` | z kroku 2.5 |
 | `logto.management_resource` | `https://<id tenantu>.logto.app/api` |
-| `mail.from_email` / `mail.from_name` | `pozvanky@pobuchlovemtochutna.cz` / `Pod Buchlovem to chutná` |
+| `mail.from_email` / `mail.from_name` | `pozvanky@podbuchlovemtochutna.cz` / `Pod Buchlovem to chutná` |
 | `cron.key` | nový náhodný klíč, viz níže |
 | `maintenance.delete_logto_accounts` | `true` |
 
@@ -107,7 +111,7 @@ to, co na server patří (`.htaccess`, `public`, `src`, `templates`, `var`, `con
 
 ## 4. Databáze na WEDOS
 
-1. Webhosting → *Databáze* → **phpMyAdmin**, přihlaste se údaji z kroku 1.3.
+1. Webhosting → *Databáze* → **phpMyAdmin**, přihlaste se uživatelem **admin** (`a…`) z kroku 1.3.
 2. Vlevo vyberte svou databázi → záložka **Import** → soubor `build\instalace.sql` → **Import**.
 3. Kontrola: v databázi jsou tabulky (`users`, `offers`, `demands`, …) a v `users` jeden
    řádek s vaším e-mailem, rolí `admin` a stavem `invited`.
@@ -117,11 +121,11 @@ Import se dělá **jen jednou** do prázdné databáze.
 ## 5. Nahrání webu (FTP)
 
 1. Připojte se FTP klientem. V kořeni uvidíte složky `www`, `tmp`, `session`.
-2. Ve složce `www/domains/` vytvořte složku **`pobuchlovemtochutna.cz`** (pokud tam není).
+2. Ve složce `www/domains/` vytvořte složku **`podbuchlovemtochutna.cz`** (pokud tam není).
    Výchozí soubor `www/.htaccess` od WEDOS **nemažte**: směruje doménu do této složky.
-3. Do `www/domains/pobuchlovemtochutna.cz/` nahrajte **obsah** rozbaleného ZIPu
+3. Do `www/domains/podbuchlovemtochutna.cz/` nahrajte **obsah** rozbaleného ZIPu
    (i skrytý soubor `.htaccess`; ve FileZille zapněte *Server → Zobrazovat skryté soubory*).
-4. Svůj `config\produkce.local.php` nahrajte do `www/domains/pobuchlovemtochutna.cz/config/`
+4. Svůj `config\produkce.local.php` nahrajte do `www/domains/podbuchlovemtochutna.cz/config/`
    a na serveru ho **přejmenujte na `config.php`**.
 
 Výsledek na serveru:
@@ -130,7 +134,7 @@ Výsledek na serveru:
 www/
 ├── .htaccess                      (od WEDOS)
 └── domains/
-    └── pobuchlovemtochutna.cz/
+    └── podbuchlovemtochutna.cz/
         ├── .htaccess              (vše přesměruje do public/)
         ├── config/config.php      (vaše hesla, zvenku nedostupné)
         ├── public/  src/  templates/
@@ -143,7 +147,7 @@ Webhosting → *CRON / Plánované úlohy* → nová úloha typu **volání URL*
 (např. ve 3:15):
 
 ```
-https://pobuchlovemtochutna.cz/cron/denni?klic=<cron.key z config.php>
+https://podbuchlovemtochutna.cz/cron/denni?klic=<cron.key z config.php>
 ```
 
 Podrobnosti: `docs/UKLID.md`. Adresu s klíčem nikomu neposílejte.
@@ -152,10 +156,10 @@ Podrobnosti: `docs/UKLID.md`. Adresu s klíčem nikomu neposílejte.
 
 Projděte v prohlížeči (ideálně v anonymním okně):
 
-- [ ] `https://pobuchlovemtochutna.cz` ukáže úvodní stránku, v adresním řádku je zámek.
-- [ ] `http://pobuchlovemtochutna.cz` i `https://www.pobuchlovemtochutna.cz` přesměrují
-      na `https://pobuchlovemtochutna.cz`.
-- [ ] `https://pobuchlovemtochutna.cz/config/config.php` **nejde otevřít** (chyba 403 nebo 404).
+- [ ] `https://podbuchlovemtochutna.cz` ukáže úvodní stránku, v adresním řádku je zámek.
+- [ ] `http://podbuchlovemtochutna.cz` i `https://www.podbuchlovemtochutna.cz` přesměrují
+      na `https://podbuchlovemtochutna.cz`.
+- [ ] `https://podbuchlovemtochutna.cz/config/config.php` **nejde otevřít** (chyba 403 nebo 404).
 - [ ] **Přihlásit se** → Logto → váš účet správce → skončíte v administraci.
 - [ ] Jednou ručně otevřete adresu úklidu z kroku 6: vrátí `OK` a počty. V administraci
       (Přehled) pak zmizí upozornění „Denní úklid zatím nikdy neproběhl“.
@@ -189,9 +193,9 @@ LowCost **nemá denní zálohy s obnovou** (ty má až NoLimit Extra). Proto:
 |---|---|
 | „Služba je dočasně nedostupná“ | Chybí nebo je špatně `config/config.php` (název, umístění, čárky v PHP). |
 | Chyba 500 hned na úvodní stránce | Verze PHP pod 8.1, nebo chybné údaje k databázi. Log: `var/log/`. |
-| „Přihlášení se nepodařilo ověřit“ | `logto.endpoint` / `app_id` / `app_secret`; Redirect URI v Logto musí být přesně `https://pobuchlovemtochutna.cz/callback`. |
+| „Přihlášení se nepodařilo ověřit“ | `logto.endpoint` / `app_id` / `app_secret`; Redirect URI v Logto musí být přesně `https://podbuchlovemtochutna.cz/callback`. |
 | Logto hlásí *redirect_uri did not match* | Viz řádek výš; žádné `www.` ani lomítko navíc. |
 | „Tento účet nemá přístup“ | E-mail správce v Logto se liší od e-mailu v `instalace.sql`. |
 | „Pozvánku se nepodařilo vytvořit“ | M2M aplikace nemá roli *Logto Management API access*, nebo špatné `management_resource`. |
-| Pozvánka vytvořena, ale e-mail nedorazil | Spam; `mail.from_email` musí být adresa na doméně `pobuchlovemtochutna.cz`. Odkaz pošlete ručně. |
+| Pozvánka vytvořena, ale e-mail nedorazil | Spam; `mail.from_email` musí být adresa na doméně `podbuchlovemtochutna.cz`. Odkaz pošlete ručně. |
 | Administrace hlásí, že úklid neproběhl | Cron na WEDOS (krok 6): adresa a klíč musí přesně odpovídat `cron.key`. |

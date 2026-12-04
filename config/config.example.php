@@ -48,7 +48,7 @@ return [
     // Odesílatel musí být adresa na doméně webu. Prázdné = e-maily se neposílají,
     // správce po vytvoření pozvánky uvidí odkaz a pošle ho sám.
     'mail' => [
-        'from_email' => '',                    // např. pozvanky@pobuchlovemtochutna.cz
+        'from_email' => '',                    // např. pozvanky@podbuchlovemtochutna.cz
         'from_name' => 'Pod Buchlovem to chutná',
     ],
     // Denní úklid (docs/UKLID.md). Klíč pro adresu /cron/denni?klic=… – aspoň 32 náhodných

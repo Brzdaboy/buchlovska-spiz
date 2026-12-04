@@ -9,7 +9,7 @@ use RuntimeException;
 
 /**
  * E-mail přes PHP mail() – na webhostingu WEDOS odchází přes jejich poštovní server.
- * Odesílatel musí být adresa na doméně webu (např. pozvanky@pobuchlovemtochutna.cz).
+ * Odesílatel musí být adresa na doméně webu (např. pozvanky@podbuchlovemtochutna.cz).
  * Adresy se ověřují, předmět a jméno se kódují, takže hlavičky nejde podvrhnout.
  */
 final class PhpMailer implements Mailer
