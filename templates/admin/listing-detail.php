@@ -15,7 +15,7 @@ $isOffer = $type->key === 'offer';
 $badges = ['active' => 'badge-ok', 'ended' => 'badge-muted', 'expired' => 'badge-muted', 'withdrawn' => 'badge-danger', 'resubmitted' => 'badge-pending'];
 $actions = [
     'created' => 'vytvořeno', 'updated' => 'upraveno', 'ended' => 'ukončeno', 'reactivated' => 'znovu zveřejněno',
-    'deleted' => 'smazáno', 'withdrawn' => 'staženo správcem', 'released' => 'uvolněno správcem',
+    'deleted' => 'smazáno', 'withdrawn' => 'staženo správcem', 'released' => 'znovu zveřejněno správcem',
 ];
 ?>
 <section class="page-hero compact">
@@ -54,9 +54,9 @@ $actions = [
                 <h2><?= $item['status'] === 'resubmitted' ? 'Autor záznam opravil' : 'Záznam je stažený' ?></h2>
                 <p><strong>Důvod stažení:</strong> <?= e($item['withdrawal_reason']) ?></p>
                 <p class="muted">Stáhl <?= e($item['withdrawn_by_email'] ?? '–') ?>, <?= e(format_datetime((string) $item['withdrawn_at'])) ?>.</p>
-                <form method="post" action="/admin/<?= e($type->segment()) ?>/<?= (int) $item['id'] ?>/uvolnit">
+                <form method="post" action="/admin/<?= e($type->segment()) ?>/<?= (int) $item['id'] ?>/zverejnit">
                     <?= $csrf->field() ?>
-                    <button class="button" type="submit">Uvolnit a znovu zveřejnit</button>
+                    <button class="button" type="submit">Znovu zveřejnit</button>
                 </form>
             </div>
         <?php elseif ($item['status'] === 'active'): ?>

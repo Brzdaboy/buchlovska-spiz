@@ -123,7 +123,7 @@ final class AdminListingRepository
         return $stmt->rowCount() === 1;
     }
 
-    /** Uvolnění staženého nebo opraveného záznamu zpět do tržiště. */
+    /** Opětovné zveřejnění staženého nebo opraveného záznamu zpět do tržiště. */
     public function release(ListingType $type, int $id): bool
     {
         $stmt = $this->pdo->prepare(

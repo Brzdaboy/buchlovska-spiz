@@ -8,7 +8,7 @@
 use App\Domain\ListingState;
 use App\Domain\ListingType;
 
-$tabs = ['nove' => 'Nové a upravené (' . $counts['new'] . ')', 'k-uvolneni' => 'Čekají na uvolnění (' . $counts['resubmitted'] . ')', 'stazene' => 'Stažené', 'vse' => 'Vše'];
+$tabs = ['nove' => 'Nové a upravené (' . $counts['new'] . ')', 'ke-zverejneni' => 'Ke zveřejnění (' . $counts['resubmitted'] . ')', 'stazene' => 'Stažené', 'vse' => 'Vše'];
 $badges = ['active' => 'badge-ok', 'ended' => 'badge-muted', 'expired' => 'badge-muted', 'withdrawn' => 'badge-danger', 'resubmitted' => 'badge-pending'];
 ?>
 <section class="page-hero compact">

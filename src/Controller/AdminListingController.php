@@ -15,13 +15,13 @@ use App\Repository\AdminUserRepository;
 
 /**
  * Admin a záznamy tržiště: přehled nových/upravených, detail (jen pro čtení),
- * stažení s povinným důvodem a uvolnění. Obsah záznamů admin nikdy nemění.
+ * stažení s povinným důvodem a opětovné zveřejnění. Obsah záznamů admin nikdy nemění.
  */
 final class AdminListingController
 {
     use AdminAccess;
 
-    private const FILTERS = ['nove' => 'new', 'k-uvolneni' => 'resubmitted', 'stazene' => 'withdrawn', 'vse' => 'all'];
+    private const FILTERS = ['nove' => 'new', 'ke-zverejneni' => 'resubmitted', 'stazene' => 'withdrawn', 'vse' => 'all'];
 
     public function __construct(private App $app)
     {
@@ -35,7 +35,7 @@ final class AdminListingController
             $segment = ListingType::of($key)->segment();
             $router->get("/admin/{$segment}/{id}", fn (Request $r, array $p): Response => $this->detail($key, (int) $p['id']));
             $router->post("/admin/{$segment}/{id}/stahnout", fn (Request $r, array $p): Response => $this->withdraw($key, (int) $p['id'], $r));
-            $router->post("/admin/{$segment}/{id}/uvolnit", fn (Request $r, array $p): Response => $this->release($key, (int) $p['id']));
+            $router->post("/admin/{$segment}/{id}/zverejnit", fn (Request $r, array $p): Response => $this->release($key, (int) $p['id']));
         }
     }
 
@@ -101,7 +101,7 @@ final class AdminListingController
         $admin = $this->admin();
         $type = ListingType::of($key);
         if (!$this->listings()->release($type, $id)) {
-            return $this->back($this->url($type, $id), 'error', 'Uvolnit lze jen stažený záznam.');
+            return $this->back($this->url($type, $id), 'error', 'Znovu zveřejnit lze jen stažený záznam.');
         }
         $this->app->audit()->record((int) $admin['id'], $key . '.released', $key, $id);
         return $this->back($this->url($type, $id), 'success', 'Záznam je znovu zveřejněný.');

@@ -22,15 +22,15 @@ $emailLate = $backupEmail && ($emailedAt === null || time() - $emailedAt > 8 * 8
 <div class="admin-content">
     <ul class="stat-grid">
         <li><a class="card stat" href="/admin/zaznamy?filtr=nove">
-            <b><?= (int) $counts['new'] ?></b><span>nových a upravených záznamů od vaší poslední kontroly</span></a></li>
-        <li><a class="card stat<?= $counts['resubmitted'] > 0 ? ' stat-attention' : '' ?>" href="/admin/zaznamy?filtr=k-uvolneni">
-            <b><?= (int) $counts['resubmitted'] ?></b><span>opravených záznamů čeká na uvolnění</span></a></li>
+            <strong class="stat-title">Ke kontrole</strong><b><?= (int) $counts['new'] ?></b><span>nabídek a poptávek</span></a></li>
+        <li><a class="card stat<?= $counts['resubmitted'] > 0 ? ' stat-attention' : '' ?>" href="/admin/zaznamy?filtr=ke-zverejneni">
+            <strong class="stat-title">Ke zveřejnění</strong><b><?= (int) $counts['resubmitted'] ?></b><span>opravených nabídek a poptávek</span></a></li>
         <li><a class="card stat" href="/admin/uzivatele?role=zemedelci&amp;stav=aktivni">
-            <b><?= (int) $users['producer'] ?></b><span>aktivních zemědělců</span></a></li>
+            <strong class="stat-title">Zemědělci</strong><b><?= (int) $users['producer'] ?></b><span>aktivních účtů</span></a></li>
         <li><a class="card stat" href="/admin/uzivatele?role=skoly&amp;stav=aktivni">
-            <b><?= (int) $users['school'] ?></b><span>aktivních škol</span></a></li>
+            <strong class="stat-title">Školy</strong><b><?= (int) $users['school'] ?></b><span>aktivních účtů</span></a></li>
         <li><a class="card stat" href="/admin/pozvanky">
-            <b><?= (int) $pendingInvitations ?></b><span>platných pozvánek čeká na registraci</span></a></li>
+            <strong class="stat-title">Pozvánky</strong><b><?= (int) $pendingInvitations ?></b><span>čeká na registraci</span></a></li>
     </ul>
     <?php if ($maintenanceLate): ?>
         <p class="notice-danger" role="alert"><strong>Denní úklid <?= $maintenance === null ? 'zatím nikdy neproběhl' : 'neproběhl déle než 2 dny' ?>.</strong>

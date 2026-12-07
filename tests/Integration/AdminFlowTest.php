@@ -10,7 +10,7 @@ use App\Http\Response;
 use Tests\AppFactory;
 use Tests\Support\Fixtures;
 
-/** Administrace: přehled záznamů, stažení/uvolnění, uživatelé, číselníky, oprávnění. */
+/** Administrace: přehled záznamů, stažení/opětovné zveřejnění, uživatelé, číselníky, oprávnění. */
 final class AdminFlowTest extends DatabaseTestCase
 {
     protected bool $useTransaction = false;
@@ -106,7 +106,7 @@ final class AdminFlowTest extends DatabaseTestCase
         self::assertStringContainsString('upravený', $body);
     }
 
-    // --- stažení a uvolnění ----------------------------------------------------------------------
+    // --- stažení a opětovné zveřejnění ----------------------------------------------------------------------
 
     public function testWithdrawRequiresReason(): void
     {
@@ -126,16 +126,16 @@ final class AdminFlowTest extends DatabaseTestCase
         self::assertSame(['withdrawn', 'Popis obsahuje odkaz na e-shop.', $this->admin], [$row['status'], $row['withdrawal_reason'], (int) $row['withdrawn_by']]);
         self::assertSame(1, (int) $this->value("SELECT COUNT(*) FROM audit_log WHERE action = 'offer.withdrawn' AND target_id = {$offer}"));
 
-        // Autor opraví -> čeká na uvolnění; v přehledu "k uvolnění".
+        // Autor opraví -> čeká na zveřejnění; v přehledu "ke zveřejnění".
         $this->as($this->producer, 'producer');
         $this->post("/moje-nabidky/{$offer}", Fixtures::offerForm(['description' => 'Bez odkazu']));
         $this->as($this->admin, 'admin');
-        self::assertStringContainsString('Brambory Adéla', $this->get('/admin/zaznamy', ['filtr' => 'k-uvolneni'])->body);
+        self::assertStringContainsString('Brambory Adéla', $this->get('/admin/zaznamy', ['filtr' => 'ke-zverejneni'])->body);
         $detail = $this->get("/admin/nabidky/{$offer}")->body;
         self::assertStringContainsString('Autor záznam opravil', $detail);
         self::assertStringContainsString('staženo správcem', $detail, 'historie z auditu');
 
-        $this->post("/admin/nabidky/{$offer}/uvolnit");
+        $this->post("/admin/nabidky/{$offer}/zverejnit");
         $row = $this->db()->query("SELECT status, withdrawal_reason FROM offers WHERE id = {$offer}")->fetch();
         self::assertSame(['active', null], [$row['status'], $row['withdrawal_reason']]);
         self::assertSame(1, (int) $this->value("SELECT COUNT(*) FROM audit_log WHERE action = 'offer.released'"));
@@ -147,8 +147,8 @@ final class AdminFlowTest extends DatabaseTestCase
         $this->db()->exec("UPDATE offers SET status = 'ended' WHERE id = {$offer}");
         $this->post("/admin/nabidky/{$offer}/stahnout", ['reason' => 'Nevhodný obsah záznamu']);
         self::assertSame('ended', $this->value("SELECT status FROM offers WHERE id = {$offer}"));
-        $this->post("/admin/nabidky/{$offer}/uvolnit");
-        self::assertSame('ended', $this->value("SELECT status FROM offers WHERE id = {$offer}"), 'uvolnění neobnoví ukončený záznam');
+        $this->post("/admin/nabidky/{$offer}/zverejnit");
+        self::assertSame('ended', $this->value("SELECT status FROM offers WHERE id = {$offer}"), 'opětovné zveřejnění neobnoví ukončený záznam');
     }
 
     public function testDemandsCanBeWithdrawnToo(): void

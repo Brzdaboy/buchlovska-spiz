@@ -15,7 +15,7 @@ $availability = $value('availability_type') ?: 'immediate';
         <?php $crumbs = [[$isNew ? 'Nová nabídka' : (string) $offer['product_name'], null]]; require dirname(__DIR__) . '/partials/breadcrumbs.php'; ?>
         <h1><?= $isNew ? 'Nová nabídka' : 'Upravit nabídku' ?></h1>
         <?php if (!$isNew && $offer['status'] === 'withdrawn'): ?>
-            <p class="hero-meta">Správce nabídku stáhl: <strong><?= e($offer['withdrawal_reason']) ?></strong>. Po opravě ji znovu uvolní.</p>
+            <p class="hero-meta">Správce nabídku stáhl: <strong><?= e($offer['withdrawal_reason']) ?></strong>. Po opravě ji znovu zveřejní.</p>
         <?php endif; ?>
     </div>
 </section>

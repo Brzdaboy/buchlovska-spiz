@@ -7,7 +7,7 @@ Při rozporu mají tato rozhodnutí přednost před `SPECIFIKACE.md`.
 ### Produkt
 
 1. **Žádné předběžné schvalování.** Nové i upravené nabídky a poptávky se zveřejní okamžitě. Ruší se stavy `pending_approval` a `rejected` i schvalovací fronta (mění §3, §8–10, §17, §20.9, §20.12, §20.16).
-2. **Dodatečné stažení adminem.** Admin může zveřejněný záznam stáhnout s povinným důvodem. Autor důvod uvidí ve svém portálu a může záznam opravit. Znovu se zveřejní až po uvolnění adminem. Obsah admin nikdy neupravuje.
+2. **Dodatečné stažení adminem.** Admin může zveřejněný záznam stáhnout s povinným důvodem. Autor důvod uvidí ve svém portálu a může záznam opravit. Znovu se zveřejní, až ho admin znovu zveřejní (dříve „uvolnění“, přejmenováno 7. 12. 2026). Obsah admin nikdy neupravuje.
 3. **Přehled pro admina:** nové a upravené záznamy od jeho poslední návštěvy. Bez e-mailů.
 4. ~~**Smazání autorem je měkké** (`deleted_at`).~~ Změněno rozhodnutím č. 12: smazání je okamžité a úplné, včetně historie změn.
 5. **Reaktivace s prošlým datem** vyžaduje nové budoucí datum. Proběhne okamžitě, bez schválení.
@@ -43,7 +43,7 @@ Při rozporu mají tato rozhodnutí přednost před `SPECIFIKACE.md`.
 | `ended` | ručně ukončeno autorem | ne |
 | `expired` | automaticky po datu konce | ne |
 | `withdrawn` | staženo adminem s důvodem | ne |
-| `resubmitted` | opraveno po stažení, čeká na uvolnění adminem | ne |
+| `resubmitted` | opraveno po stažení, čeká, až ho admin znovu zveřejní | ne |
 
 Měkké smazání je samostatný příznak `deleted_at`, ne stav.
 

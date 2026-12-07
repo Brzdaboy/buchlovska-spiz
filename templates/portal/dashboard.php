@@ -80,7 +80,7 @@ $badges = [
                                 </span>
                                 <?php if (in_array($state, [ListingState::WITHDRAWN, ListingState::RESUBMITTED], true)): ?>
                                     <p class="own-notice"><strong>Staženo správcem:</strong> <?= e($row['withdrawal_reason']) ?>
-                                        <?= $state === ListingState::WITHDRAWN ? '– upravte záznam, po opravě ho správce znovu uvolní.' : '– oprava čeká na uvolnění správcem.' ?></p>
+                                        <?= $state === ListingState::WITHDRAWN ? '– upravte záznam, po opravě ho správce znovu zveřejní.' : '– oprava čeká, až ji správce znovu zveřejní.' ?></p>
                                 <?php endif; ?>
                             </div>
                             <div class="own-actions">

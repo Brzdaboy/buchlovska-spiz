@@ -362,6 +362,7 @@ ul { padding-left: 1.2em; }
 .stat { display: flex; flex-direction: column; gap: 6px; text-decoration: none; margin: 0; height: 100%; }
 .stat b { font: 700 40px/1 var(--serif); }
 .stat span { color: var(--muted); font-size: 14px; }
+.stat-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green); }
 .stat-attention { border-color: #c9a646; background: #fff7e0; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
 .detail-grid .card { margin-top: 0; }

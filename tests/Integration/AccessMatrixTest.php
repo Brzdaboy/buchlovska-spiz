@@ -39,8 +39,8 @@ final class AccessMatrixTest extends DatabaseTestCase
         '/moje-poptavky/{id}/obnovit' => 'school', '/moje-poptavky/{id}/smazat' => 'school',
         '/admin' => 'admin', '/admin/pozvanky' => 'admin', '/admin/pozvanky/{id}/znovu' => 'admin',
         '/admin/pozvanky/{id}/zrusit' => 'admin', '/admin/zaznamy' => 'admin', '/admin/zaznamy/prohlednuto' => 'admin',
-        '/admin/nabidky/{id}' => 'admin', '/admin/nabidky/{id}/stahnout' => 'admin', '/admin/nabidky/{id}/uvolnit' => 'admin',
-        '/admin/poptavky/{id}' => 'admin', '/admin/poptavky/{id}/stahnout' => 'admin', '/admin/poptavky/{id}/uvolnit' => 'admin',
+        '/admin/nabidky/{id}' => 'admin', '/admin/nabidky/{id}/stahnout' => 'admin', '/admin/nabidky/{id}/zverejnit' => 'admin',
+        '/admin/poptavky/{id}' => 'admin', '/admin/poptavky/{id}/stahnout' => 'admin', '/admin/poptavky/{id}/zverejnit' => 'admin',
         '/admin/uzivatele' => 'admin', '/admin/uzivatele/{id}' => 'admin', '/admin/uzivatele/{id}/blokovat' => 'admin',
         '/admin/uzivatele/{id}/obnovit' => 'admin', '/admin/uzivatele/{id}/archivovat' => 'admin',
     ];

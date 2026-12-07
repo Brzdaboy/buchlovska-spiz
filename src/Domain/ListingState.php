@@ -9,7 +9,7 @@ namespace App\Domain;
  *
  *   (nová) ──► active ──ukončit──► ended ──obnovit──► active
  *                 │  └─datum konce─► expired ─obnovit s novým datem─► active
- *                 └─admin stáhne─► withdrawn ─autor opraví─► resubmitted ─admin uvolní─► active
+ *                 └─admin stáhne─► withdrawn ─autor opraví─► resubmitted ─admin zveřejní─► active
  *
  * Smazání autorem je měkké (deleted_at) a možné z každého stavu.
  * Žádné předběžné schvalování: nový i upravený záznam je hned aktivní.
@@ -27,7 +27,7 @@ final class ListingState
         self::ENDED => 'Ukončeno',
         self::EXPIRED => 'Vypršelo',
         self::WITHDRAWN => 'Staženo správcem',
-        self::RESUBMITTED => 'Čeká na uvolnění',
+        self::RESUBMITTED => 'Čeká na zveřejnění',
     ];
 
     /**
@@ -45,7 +45,7 @@ final class ListingState
     /** Stav po úpravě obsahu autorem. */
     public static function afterEdit(string $status): string
     {
-        // Stažený záznam po opravě čeká na uvolnění adminem; ostatní stavy se nemění.
+        // Stažený záznam po opravě čeká na opětovné zveřejnění adminem; ostatní stavy se nemění.
         return $status === self::WITHDRAWN ? self::RESUBMITTED : $status;
     }
 

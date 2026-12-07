@@ -128,7 +128,7 @@ final class OfferController
             'status' => $newStatus,
         ]);
         $this->app->session()->flash('success', $newStatus === ListingState::RESUBMITTED
-            ? 'Oprava je uložená. Nabídka se zveřejní, až ji správce znovu uvolní.'
+            ? 'Oprava je uložená. Nabídka se zveřejní, až ji správce znovu zveřejní.'
             : 'Změny jsou uložené a hned viditelné.');
         return Response::redirect('/portal');
     }

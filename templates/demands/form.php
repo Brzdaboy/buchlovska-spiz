@@ -14,7 +14,7 @@ $isNew = $demand === null;
         <?php $crumbs = [[$isNew ? 'Nová poptávka' : (string) $demand['product_name'], null]]; require dirname(__DIR__) . '/partials/breadcrumbs.php'; ?>
         <h1><?= $isNew ? 'Nová poptávka' : 'Upravit poptávku' ?></h1>
         <?php if (!$isNew && $demand['status'] === 'withdrawn'): ?>
-            <p class="hero-meta">Správce poptávku stáhl: <strong><?= e($demand['withdrawal_reason']) ?></strong>. Po opravě ji znovu uvolní.</p>
+            <p class="hero-meta">Správce poptávku stáhl: <strong><?= e($demand['withdrawal_reason']) ?></strong>. Po opravě ji znovu zveřejní.</p>
         <?php endif; ?>
     </div>
 </section>

@@ -127,7 +127,7 @@ final class DemandController
             'status' => $newStatus,
         ]);
         $this->app->session()->flash('success', $newStatus === ListingState::RESUBMITTED
-            ? 'Oprava je uložená. Poptávka se zveřejní, až ji správce znovu uvolní.'
+            ? 'Oprava je uložená. Poptávka se zveřejní, až ji správce znovu zveřejní.'
             : 'Změny jsou uložené a hned viditelné.');
         return Response::redirect('/portal');
     }
