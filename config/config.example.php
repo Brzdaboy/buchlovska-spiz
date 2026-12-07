@@ -66,6 +66,11 @@ return [
     ],
     // Testovací verze (docs/TEST-VERZE.md). Vyplněné heslo zapne ochranu celého webu heslem,
     // pruh s nápisem nahoře, noindex a značku [TEST] v e-mailech. V produkci nechte prázdné.
+    // Hlídání provozu: když neproběhne úklid nebo záloha, přijde e-mail technikovi (nejvýš
+    // jednou denně). Prázdné = backup.email_to. Správce v administraci nic technického nevidí.
+    'ops' => [
+        'alert_email' => '',
+    ],
     'stage' => [
         'password' => '',
         'label' => 'TESTOVACÍ VERZE',

@@ -30,9 +30,7 @@ V `config.php` na serveru doplňte:
 - Musí být nastavené odesílání e-mailů (`mail.from_email`).
 - První e-mail odejde hned při nejbližším běhu cronu, další vždy po 7 dnech.
 
-V administraci (**Přehled**) je vidět, kdy proběhla poslední záloha a kdy odešla e-mailem.
-Když záloha selže nebo neproběhla déle než 2 dny (e-mail déle než 8 dní), administrace to
-červeně hlásí. Podrobnosti jsou v `var/log/`.
+Když záloha selže nebo neproběhla déle než 2 dny (týdenní e-mail déle než 8 dní), **hlídání provozu** pošle e-mail technikovi (`ops.alert_email`, jinak `backup.email_to`), nejvýš jednou denně. Správce v administraci nic technického nevidí. Podrobnosti jsou v `var/log/`.
 
 ## Obnova
 

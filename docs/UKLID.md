@@ -44,6 +44,5 @@ php /cesta/k/webu/bin/daily.php
 ## Kontrola
 
 - Úspěšné volání adresy vrátí text `OK` a počty provedených změn.
-- V administraci (Přehled) je vidět, kdy úklid naposledy proběhl. Pokud neproběhl déle než
-  2 dny, administrace to červeně hlásí.
+- Pokud úklid neproběhne déle než 2 dny, **hlídání provozu** pošle e-mail technikovi (`ops.alert_email`, jinak `backup.email_to`), nejvýš jednou denně. Správce v administraci nic technického nevidí.
 - Lokálně si úklid vyzkoušíte příkazem `php bin/daily.php`.

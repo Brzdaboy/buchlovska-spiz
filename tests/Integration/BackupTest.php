@@ -135,17 +135,21 @@ final class BackupTest extends DatabaseTestCase
         self::assertSame([], $this->mailer->sent, 'osobní údaje nikdy nešifrovaně e-mailem');
     }
 
-    public function testMailFailureIsReportedInAdministration(): void
+    public function testMailFailureIsReportedToTechnicianNotAdmin(): void
     {
         $this->mailer->fail = true;
         $app = $this->app();
         $app->backup()->run(self::utc('2026-12-05 02:15:00'));
         self::assertArrayHasKey('last_error', Backup::state($app->backupStateFile()) ?? []);
+        self::assertContains(
+            'Poslední záloha selhala: ' . Backup::state($app->backupStateFile())['last_error'],
+            $app->watchdog()->problems(self::utc('2026-12-05 03:00:00')),
+        );
 
         $admin = $this->createUser('admin');
         AppFactory::$sessionData['user_id'] = $admin;
         AppFactory::$sessionData['user_role'] = 'admin';
-        self::assertStringContainsString('Poslední záloha selhala', $app->handle(new Request('GET', '/admin'))->body);
+        self::assertStringNotContainsString('záloha', mb_strtolower($app->handle(new Request('GET', '/admin'))->body));
     }
 
     public function testCronRunsBackupAfterCleanup(): void
@@ -156,13 +160,7 @@ final class BackupTest extends DatabaseTestCase
         self::assertStringContainsString('backup_saved: 1', $response->body);
         self::assertStringContainsString('backup_emailed: 1', $response->body);
         self::assertNotNull(Backup::state($app->backupStateFile())['last_backup'] ?? null);
-
-        $admin = $this->createUser('admin');
-        AppFactory::$sessionData['user_id'] = $admin;
-        AppFactory::$sessionData['user_role'] = 'admin';
-        $body = $app->handle(new Request('GET', '/admin'))->body;
-        self::assertStringContainsString('Záloha databáze naposledy', $body);
-        self::assertStringContainsString('e-mailem', $body);
+        self::assertSame([], $app->watchdog()->problems(new DateTimeImmutable()), 'po cronu je vše v pořádku');
     }
 
     /** @return array<string, list<array<string, mixed>>> */

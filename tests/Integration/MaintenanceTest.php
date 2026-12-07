@@ -241,17 +241,16 @@ final class MaintenanceTest extends DatabaseTestCase
         self::assertSame(404, $noKey->handle(new Request('GET', '/cron/denni', ['klic' => '']))->status, 'bez klíče je adresa vypnutá');
     }
 
-    public function testAdminDashboardWarnsWhenCleanupDidNotRun(): void
+    public function testAdminDashboardShowsNoTechnicalWarnings(): void
     {
         AppFactory::$sessionData['user_id'] = $this->admin;
         AppFactory::$sessionData['user_role'] = 'admin';
-        self::assertStringContainsString('Denní úklid zatím nikdy neproběhl', $this->app->handle(new Request('GET', '/admin'))->body);
+        $body = $this->app->handle(new Request('GET', '/admin'))->body;
+        self::assertStringNotContainsString('Denní úklid', $body);
+        self::assertStringContainsString('Nabídky a poptávky se zveřejňují bez schvalování', $body);
+        self::assertContains('Denní úklid zatím nikdy neproběhl.', $this->app->watchdog()->problems(new \DateTimeImmutable()));
 
         $this->app->handle(new Request('GET', '/cron/denni', ['klic' => self::CRON_KEY]));
-        AppFactory::$sessionData['user_id'] = $this->admin;
-        AppFactory::$sessionData['user_role'] = 'admin';
-        $body = $this->app->handle(new Request('GET', '/admin'))->body;
-        self::assertStringContainsString('Denní úklid naposledy proběhl', $body);
-        self::assertStringNotContainsString('nikdy neproběhl', $body);
+        self::assertNotContains('Denní úklid zatím nikdy neproběhl.', $this->app->watchdog()->problems(new \DateTimeImmutable()));
     }
 }

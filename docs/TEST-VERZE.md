@@ -107,7 +107,7 @@ nesedí `db.host` (databáze je na jiném serveru) nebo heslo uživatele `w…`.
 Pokud WEDOS dovolí další cron, přidejte jednou denně
 `https://test.podbuchlovemtochutna.cz/cron/denni?klic=<cron.key z test config.php>`.
 Adresa funguje i bez hesla testovací verze (chrání ji vlastní klíč). Bez cronu test funguje,
-jen administrace upozorní, že úklid neběží.
+jen se prošlé záznamy nepřepínají (test nemá `backup.email_to`, takže hlídání provozu nic neposílá).
 
 ## Aktualizace
 

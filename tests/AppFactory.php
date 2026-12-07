@@ -23,6 +23,7 @@ final class AppFactory
         return new Config(array_replace_recursive([
             'app' => ['url' => 'https://spiz.test', 'env' => 'test', 'debug' => false],
             'db' => ['host' => '127.0.0.1', 'name' => 'test', 'user' => 'test', 'pass' => ''],
+            'ops' => ['watchdog' => false],
         ], $overrides));
     }
 

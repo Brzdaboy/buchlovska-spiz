@@ -141,6 +141,9 @@ final class App
         if ($this->stage()->enabled()) {
             $response = $response->withHeader('X-Robots-Tag', 'noindex, nofollow');
         }
+        if ((bool) $this->config->get('ops.watchdog', true)) {
+            $this->watchdog()->tick(new \DateTimeImmutable());
+        }
         return SecurityHeaders::apply(
             $response,
             $this->config->isHttps(),
@@ -213,6 +216,24 @@ final class App
             (string) $this->config->get('backup.password', ''),
             max(1, (int) $this->config->get('backup.keep_days', 14)),
             $this->siteName(),
+        );
+    }
+
+    /** Hlídání úklidu a záloh e-mailem technikovi (místo upozornění v administraci). */
+    public function watchdog(): \App\Service\Watchdog
+    {
+        $backupTo = trim((string) $this->config->get('backup.email_to', ''));
+        $mailer = $this->mailer();
+        return new \App\Service\Watchdog(
+            $this->varDir() . '/cache/watchdog.json',
+            $this->maintenanceStateFile(),
+            $this->backupStateFile(),
+            $mailer !== null && $backupTo !== '' && strlen((string) $this->config->get('backup.password', '')) >= 12,
+            $mailer,
+            trim((string) $this->config->get('ops.alert_email', '')) ?: $backupTo,
+            $this->siteName(),
+            (string) $this->config->get('app.url', ''),
+            $this->logger,
         );
     }
 
