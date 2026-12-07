@@ -55,7 +55,7 @@ $isNew = $demand === null;
 
         <div class="form-actions">
             <button class="button" type="submit"><?= $isNew ? 'Zveřejnit poptávku' : 'Uložit změny' ?></button>
-            <a class="button secondary" href="/portal">Zrušit</a>
+            <a class="button secondary" href="/moje-poptavky">Zrušit</a>
         </div>
     </form>
 </div>

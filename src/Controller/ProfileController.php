@@ -79,7 +79,7 @@ final class ProfileController
         $this->app->session()->flash('success', $activated
             ? 'Profil je hotový. Vítejte v Buchlovské spíži!'
             : 'Změny profilu jsou uložené a hned viditelné ostatním členům.');
-        return Response::redirect('/portal');
+        return Response::redirect(\App\App::homeFor((string) $this->app->session()->get('user_role')));
     }
 
     /**

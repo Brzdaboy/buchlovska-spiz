@@ -306,7 +306,7 @@ final class InvitationFlowTest extends DatabaseTestCase
         $this->logto->nextClaims = $this->logto->defaultClaims($q['nonce'], ['sub' => 'logto-nova-farma', 'email' => 'farma@example.cz']);
         $callback = $this->app->handle(new Request('GET', '/callback', ['code' => 'c', 'state' => $q['state']]));
 
-        self::assertSame('/portal', $callback->headers['Location']);
+        self::assertSame('/moje-nabidky', $callback->headers['Location']);
         self::assertSame('accepted', $this->invitationRow('farma@example.cz')['status']);
 
         // Odkaz z e-mailu už znovu nepustí do registrace.

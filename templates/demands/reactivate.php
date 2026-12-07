@@ -29,7 +29,7 @@ $periodOver = $demand['needed_until'] < $today;
         </div>
         <div class="form-actions">
             <button class="button" type="submit">Znovu zveřejnit</button>
-            <a class="button secondary" href="/portal">Zrušit</a>
+            <a class="button secondary" href="/moje-poptavky">Zrušit</a>
         </div>
     </form>
 </div>

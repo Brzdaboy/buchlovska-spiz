@@ -12,7 +12,7 @@ use App\Repository\DemandRepository;
 use App\Repository\OfferRepository;
 
 /**
- * Můj portál: jen vlastní záznamy (s jejich stavem) a vlastní kontaktní údaje.
+ * Moje nabídky / Moje poptávky: vlastní záznamy s jejich stavem (úvodní stránka člena).
  * Cizí nabídky a poptávky jsou na stránkách Nabídky a Poptávky.
  */
 final class PortalController
@@ -23,13 +23,20 @@ final class PortalController
 
     public function register(Router $router): void
     {
-        $router->get('/portal', $this->dashboard(...));
+        // Stará adresa z doby „Můj portálu“: přesměruje na úvodní stránku role.
+        $router->get('/portal', fn (): Response => Response::redirect(App::homeFor((string) $this->app->auth()->requireActive()['role'])));
+        $router->get('/moje-nabidky', fn (): Response => $this->own('producer'));
+        $router->get('/moje-poptavky', fn (): Response => $this->own('school'));
     }
 
-    public function dashboard(): Response
+    /** Moje nabídky / Moje poptávky: úvodní stránka zemědělce a školy po přihlášení. */
+    public function own(string $forRole): Response
     {
         $user = $this->app->auth()->requireActive();
         $role = (string) $user['role'];
+        if ($role !== $forRole) {
+            return Response::redirect(App::homeFor($role));
+        }
         $pdo = $this->app->db->pdo();
         $today = today();
         $profile = in_array($role, ['producer', 'school'], true)
@@ -53,7 +60,7 @@ final class PortalController
         }
 
         return Response::html($this->app->view->render('portal/dashboard', [
-            'title' => 'Můj portál',
+            'title' => $role === 'producer' ? 'Moje nabídky' : 'Moje poptávky',
             'user' => $user,
             'profile' => $profile,
             'summary' => $summary,

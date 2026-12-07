@@ -17,12 +17,12 @@ $role = $signedIn ? (string) $session->get('user_role') : '';
 $accountLabel = $role === 'admin' ? 'Administrace' : 'Můj portál';
 $accountItems = match ($role) {
     'admin' => ['/admin' => 'Přehled', '/admin/zaznamy' => 'Záznamy', '/admin/uzivatele' => 'Uživatelé', '/admin/pozvanky' => 'Pozvánky'],
-    'producer' => ['/portal#moje-zaznamy' => 'Moje nabídky', '/moje-nabidky/nova' => 'Nová nabídka', '/profil' => 'Moje údaje'],
-    'school' => ['/portal#moje-zaznamy' => 'Moje poptávky', '/moje-poptavky/nova' => 'Nová poptávka', '/profil' => 'Moje údaje'],
-    default => ['/portal' => 'Můj portál'],
+    'producer' => ['/moje-nabidky' => 'Moje nabídky', '/moje-nabidky/nova' => 'Nová nabídka', '/profil' => 'Moje údaje'],
+    'school' => ['/moje-poptavky' => 'Moje poptávky', '/moje-poptavky/nova' => 'Nová poptávka', '/profil' => 'Moje údaje'],
+    default => [],
 };
-$accountActive = $signedIn && (str_starts_with($currentPath, $role === 'admin' ? '/admin' : '/portal')
-    || in_array($currentPath, ['/profil', '/moje-nabidky/nova', '/moje-poptavky/nova'], true));
+$accountActive = $signedIn && ($role === 'admin' ? str_starts_with($currentPath, '/admin')
+    : $currentPath === '/profil' || str_starts_with($currentPath, '/moje-'));
 // Aktivní je i podstránka (detail nabídky zvýrazní "Nabídky", detail v administraci "Administrace").
 $current = static fn (string $path): string =>
     $path === $currentPath || ($path !== '/' && str_starts_with($currentPath, $path . '/')) ? ' aria-current="page"' : '';

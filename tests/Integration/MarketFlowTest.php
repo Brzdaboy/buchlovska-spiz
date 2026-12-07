@@ -109,7 +109,7 @@ final class MarketFlowTest extends DatabaseTestCase
         self::assertStringContainsString('Můj portál', $menu[1] ?? '');
         preg_match_all('#<a href="([^"]+)"[^>]*>([^<]+)</a>#', $menu[1] ?? '', $items);
         self::assertSame(['Moje nabídky', 'Nová nabídka', 'Moje údaje'], $items[2]);
-        self::assertSame(['/portal#moje-zaznamy', '/moje-nabidky/nova', '/profil'], $items[1]);
+        self::assertSame(['/moje-nabidky', '/moje-nabidky/nova', '/profil'], $items[1]);
         self::assertMatchesRegularExpression('#<form method="post" action="/odhlaseni"><input[^>]+name="_csrf"[^>]*><button type="submit">Odhlásit se</button></form>#', $menu[1] ?? '');
     }
 
@@ -277,7 +277,7 @@ final class MarketFlowTest extends DatabaseTestCase
         $active = $this->offer(['product_name' => 'Aktivní maso']);
         $ended = $this->offer(['product_name' => 'Ukončená paprika', 'status' => 'ended']);
         $this->as($this->producer, 'producer');
-        $body = $this->get('/portal')->body;
+        $body = $this->get('/moje-nabidky')->body;
 
         self::assertStringNotContainsString('Spravovat', $body);
         self::assertStringContainsString('<a class="own-name" href="/nabidky/' . $active . '">Aktivní maso</a>', $body, 'název = náhled');
@@ -288,12 +288,13 @@ final class MarketFlowTest extends DatabaseTestCase
         self::assertStringNotContainsString('action="/moje-nabidky/' . $ended . '/ukoncit"', $body);
         self::assertStringContainsString('href="/moje-nabidky/' . $ended . '/smazat"', $body);
 
-        self::assertSame('/portal', $this->get('/moje-nabidky')->headers['Location'] ?? null);
+        // Stará adresa /portal vede na úvod podle role.
+        self::assertSame('/moje-nabidky', $this->get('/portal')->headers['Location'] ?? null);
         $this->as($this->school, 'school');
-        self::assertSame('/portal', $this->get('/moje-poptavky')->headers['Location'] ?? null);
+        self::assertSame('/moje-poptavky', $this->get('/portal')->headers['Location'] ?? null);
     }
 
-    public function testBreadcrumbsLeadHomeToPortal(): void
+    public function testBreadcrumbsLeadHomeToRoleHome(): void
     {
         $offer = $this->offer(['product_name' => 'Brambory Adéla']);
         $crumbs = static function (string $body): array {
@@ -301,9 +302,10 @@ final class MarketFlowTest extends DatabaseTestCase
             preg_match_all('#<li>(?:<a href="([^"]+)">|<span aria-current="page">)([^<]+)<#', $m[0] ?? '', $items, PREG_SET_ORDER);
             return array_map(static fn (array $i): string => trim($i[2]) . ($i[1] !== '' ? ' → ' . $i[1] : ''), $items);
         };
-        self::assertSame(['Domů → /portal', 'Nabídky → /nabidky', 'Brambory Adéla'], $crumbs($this->get("/nabidky/{$offer}")->body));
-        self::assertSame(['Domů → /portal', 'Poptávky'], $crumbs($this->get('/poptavky')->body));
-        self::assertSame(['Domů → /portal', 'Farma Pod Barborkou'], $crumbs($this->get("/zemedelci/{$this->producer}")->body));
+        AppFactory::$sessionData['user_role'] = 'school';
+        self::assertSame(['Domů → /moje-poptavky', 'Nabídky → /nabidky', 'Brambory Adéla'], $crumbs($this->get("/nabidky/{$offer}")->body));
+        self::assertSame(['Domů → /moje-poptavky', 'Poptávky'], $crumbs($this->get('/poptavky')->body));
+        self::assertSame(['Domů → /moje-poptavky', 'Farma Pod Barborkou'], $crumbs($this->get("/zemedelci/{$this->producer}")->body));
         AppFactory::$sessionData = [];
         self::assertSame(['Domů → /', 'O projektu'], $crumbs($this->get('/o-projektu')->body), 'nepřihlášený jde na úvod');
     }
@@ -533,7 +535,7 @@ final class MarketFlowTest extends DatabaseTestCase
         $this->demand(['product_name' => 'Hledáme hrušky']);
 
         $this->as($this->producer, 'producer');
-        $body = $this->get('/portal')->body;
+        $body = $this->get('/moje-nabidky')->body;
         self::assertStringContainsString('Moje brambory', $body);
         self::assertStringContainsString('Moje ukončené mrkve', $body, 'vlastní záznamy včetně neaktivních');
         self::assertStringNotContainsString('Cizí jablka', $body);
@@ -541,11 +543,13 @@ final class MarketFlowTest extends DatabaseTestCase
         self::assertStringNotContainsString('Nejnovější', $body);
         self::assertMatchesRegularExpression('#badge-ok">1</span> zveřejněno#', $body);
         self::assertMatchesRegularExpression('#badge-muted">1</span> ukončeno#', $body);
-        self::assertStringContainsString('Moje údaje', $body);
-        self::assertStringContainsString('+420 600 123 456', $body);
+        self::assertStringNotContainsString('+420 600 123 456', $body, 'údaje jsou na /profil, ne tady');
+        self::assertStringNotContainsString('action="/odhlaseni"><input type="hidden" name="_csrf" value="x"><button class="button secondary" type="submit">', $body);
+        self::assertSame(1, substr_count($body, '<h1'), 'jeden nadpis „Moje nabídky“');
+        self::assertStringContainsString('>Moje nabídky</h1>', $body);
 
         $this->as($this->school, 'school');
-        $body = $this->get('/portal')->body;
+        $body = $this->get('/moje-poptavky')->body;
         self::assertStringContainsString('Hledáme hrušky', $body);
         self::assertStringNotContainsString('Moje brambory', $body);
         self::assertStringContainsString('Přidat poptávku', $body);

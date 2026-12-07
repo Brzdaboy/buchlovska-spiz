@@ -68,7 +68,7 @@ $availability = $value('availability_type') ?: 'immediate';
 
         <div class="form-actions">
             <button class="button" type="submit"><?= $isNew ? 'Zveřejnit nabídku' : 'Uložit změny' ?></button>
-            <a class="button secondary" href="/portal">Zrušit</a>
+            <a class="button secondary" href="/moje-nabidky">Zrušit</a>
         </div>
     </form>
 </div>

@@ -101,7 +101,7 @@ final class AuthFlowTest extends DatabaseTestCase
         $response = $this->loginAs(['email' => 'Farma@Example.cz', 'sub' => 'logto-abc']);
 
         self::assertSame(303, $response->status);
-        self::assertSame('/portal', $response->headers['Location']);
+        self::assertSame('/moje-nabidky', $response->headers['Location']);
         $user = $this->userRow($userId);
         self::assertSame('logto-abc', $user['logto_user_id']);
         self::assertSame('profile_incomplete', $user['status']);
@@ -122,7 +122,7 @@ final class AuthFlowTest extends DatabaseTestCase
     {
         $userId = $this->createUser('school', ['logto_user_id' => 'logto-skola', 'email' => 'skola@example.cz']);
         $response = $this->loginAs(['sub' => 'logto-skola', 'email' => 'nova-adresa@example.cz']);
-        self::assertSame('/portal', $response->headers['Location']);
+        self::assertSame('/moje-poptavky', $response->headers['Location']);
         self::assertSame($userId, AppFactory::$sessionData['user_id']);
     }
 
@@ -257,11 +257,11 @@ final class AuthFlowTest extends DatabaseTestCase
     {
         $userId = $this->createUser('producer', ['logto_user_id' => 'logto-x']);
         $this->loginAs(['sub' => 'logto-x']);
-        self::assertSame(200, $this->get('/portal')->status);
+        self::assertSame(200, $this->get('/moje-nabidky')->status);
 
         $this->db()->exec("UPDATE users SET status = 'blocked' WHERE id = {$userId}");
 
-        self::assertSame(303, $this->get('/portal')->status);
+        self::assertSame(303, $this->get('/moje-nabidky')->status);
         self::assertArrayNotHasKey('user_id', AppFactory::$sessionData, 'session se ukončí');
     }
 
@@ -292,6 +292,6 @@ final class AuthFlowTest extends DatabaseTestCase
     {
         $this->createUser('producer', ['logto_user_id' => 'logto-w']);
         $this->loginAs(['sub' => 'logto-w']);
-        self::assertSame('/portal', $this->get('/prihlaseni')->headers['Location']);
+        self::assertSame('/moje-nabidky', $this->get('/prihlaseni')->headers['Location']);
     }
 }

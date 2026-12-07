@@ -16,7 +16,7 @@
         <p class="muted">Pokud ji chcete jen dočasně skrýt, použijte raději „Ukončit“. Ukončenou nabídku lze kdykoli znovu zveřejnit.</p>
         <div class="form-actions">
             <button class="button danger" type="submit">Ano, smazat</button>
-            <a class="button secondary" href="/portal">Ne, ponechat</a>
+            <a class="button secondary" href="/moje-nabidky">Ne, ponechat</a>
         </div>
     </form>
 </div>

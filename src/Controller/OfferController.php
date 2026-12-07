@@ -26,7 +26,6 @@ final class OfferController
 
     public function register(Router $router): void
     {
-        $router->get('/moje-nabidky', $this->index(...));
         $router->get('/moje-nabidky/nova', $this->create(...));
         $router->post('/moje-nabidky', $this->store(...));
         $router->get('/moje-nabidky/{id}/upravit', $this->edit(...));
@@ -73,12 +72,6 @@ final class OfferController
     }
 
     /** Samostatný přehled byl nahrazen Mým portálem; stará adresa tam přesměruje. */
-    public function index(): Response
-    {
-        $this->producer();
-        return Response::redirect('/portal');
-    }
-
     public function create(): Response
     {
         $this->producer();
@@ -95,7 +88,7 @@ final class OfferController
         $id = $this->offers()->create((int) $user['id'], $result['data']);
         $this->app->audit()->record((int) $user['id'], 'offer.created', 'offer', $id);
         $this->app->session()->flash('success', 'Nabídka je zveřejněná. Uvidí ji všichni přihlášení členové.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-nabidky');
     }
 
     /** @param array<string, string> $params */
@@ -130,7 +123,7 @@ final class OfferController
         $this->app->session()->flash('success', $newStatus === ListingState::RESUBMITTED
             ? 'Oprava je uložená. Nabídka se zveřejní, až ji správce znovu zveřejní.'
             : 'Změny jsou uložené a hned viditelné.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-nabidky');
     }
 
     /** @param array<string, string> $params */
@@ -140,12 +133,12 @@ final class OfferController
         $effective = ListingState::effective((string) $offer['status'], $offer['available_until'], today());
         if (!ListingState::canEnd($effective)) {
             $this->app->session()->flash('error', 'Tuto nabídku nelze ukončit.');
-            return Response::redirect('/portal');
+            return Response::redirect('/moje-nabidky');
         }
         $this->offers()->end((int) $offer['id'], (int) $user['id']);
         $this->app->audit()->record((int) $user['id'], 'offer.ended', 'offer', (int) $offer['id']);
         $this->app->session()->flash('success', 'Nabídka je ukončená. Kdykoli ji můžete znovu zveřejnit.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-nabidky');
     }
 
     /** @param array<string, string> $params */
@@ -188,7 +181,7 @@ final class OfferController
             'available_until' => $changeUntil ? $newUntil : $offer['available_until'],
         ]);
         $this->app->session()->flash('success', 'Nabídka je znovu zveřejněná.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-nabidky');
     }
 
     /** @param array<string, string> $params */
@@ -207,7 +200,7 @@ final class OfferController
         }
         $this->offers()->delete((int) $offer['id'], (int) $user['id']);
         $this->app->session()->flash('success', 'Nabídka „' . $offer['product_name'] . '“ je smazaná.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-nabidky');
     }
 
     /** @param array<string, mixed> $offer */

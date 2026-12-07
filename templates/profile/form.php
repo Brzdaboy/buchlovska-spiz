@@ -70,7 +70,7 @@ $records = $role === 'school' ? 'poptávek' : 'nabídek';
 
         <div class="form-actions">
             <button class="button" type="submit"><?= $isNew ? 'Uložit a pokračovat' : 'Uložit změny' ?></button>
-            <?php if (!$isNew): ?><a class="button secondary" href="/portal">Zpět do portálu</a><?php endif; ?>
+            <?php if (!$isNew): ?><a class="button secondary" href="<?= e(\App\App::homeFor((string) $session->get('user_role'))) ?>">Zpět</a><?php endif; ?>
         </div>
     </form>
 </div>

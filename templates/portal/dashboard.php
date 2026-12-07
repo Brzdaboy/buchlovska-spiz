@@ -7,7 +7,6 @@
 use App\Domain\ListingState;
 
 $role = (string) $user['role'];
-$roles = ['producer' => 'Zemědělec / producent', 'school' => 'Škola / školní jídelna', 'admin' => 'Správce'];
 $name = $profile['producer_name'] ?? $profile['school_name'] ?? null;
 $isProducer = $role === 'producer';
 $ownBase = $isProducer ? '/moje-nabidky' : '/moje-poptavky';
@@ -21,22 +20,14 @@ $badges = [
 ?>
 <section class="page-hero compact">
     <div class="page-hero-inner wide">
-        <p class="eyebrow"><?= e($roles[$role] ?? $role) ?></p>
-        <h1><?= e($name ?? 'Můj portál') ?></h1>
+        <?php if ($name !== null): ?><p class="eyebrow"><?= e($name) ?></p><?php endif; ?>
+        <h1 id="own-heading"><?= $isProducer ? 'Moje nabídky' : 'Moje poptávky' ?></h1>
     </div>
 </section>
 <div class="admin-content dashboard">
-    <?php if ($role === 'admin'): ?>
-        <ul class="admin-links">
-            <li><a class="card admin-link" href="/admin"><strong>Administrace</strong><span>Záznamy, uživatelé a pozvánky.</span></a></li>
-            <li><a class="card admin-link" href="/nabidky"><strong>Nabídky</strong><span>Tržiště tak, jak ho vidí členové.</span></a></li>
-            <li><a class="card admin-link" href="/poptavky"><strong>Poptávky</strong><span>Co shánějí školy.</span></a></li>
-        </ul>
-    <?php else: ?>
         <section class="card own-listings" id="moje-zaznamy" aria-labelledby="own-heading">
             <div class="own-summary">
                 <div>
-                    <h2 id="own-heading"><?= $isProducer ? 'Moje nabídky' : 'Moje poptávky' ?></h2>
                     <?php if ($own === []): ?>
                         <p class="muted"><?= $isProducer ? 'Zatím nic nenabízíte.' : 'Zatím nic nepoptáváte.' ?></p>
                     <?php else: ?>
@@ -100,24 +91,4 @@ $badges = [
             <?php endif; ?>
         </section>
 
-        <?php if ($profile !== null): ?>
-        <div class="card">
-            <h2>Moje údaje</h2>
-            <p class="muted">Takto vás vidí ostatní členové u <?= $isProducer ? 'vašich nabídek' : 'vašich poptávek' ?>.</p>
-            <dl class="contact-list">
-                <dt><?= $isProducer ? 'Název' : 'Škola' ?></dt><dd><?= e($name) ?></dd>
-                <dt>Kontaktní osoba</dt><dd><?= e($profile['contact_name']) ?></dd>
-                <dt>Adresa</dt><dd><?= e($profile['address_line']) ?>, <?= e(substr((string) $profile['postal_code'], 0, 3) . ' ' . substr((string) $profile['postal_code'], 3)) ?> <?= e($profile['municipality']) ?></dd>
-                <dt>Telefon</dt><dd><?= e($profile['phone']) ?></dd>
-                <dt>E-mail</dt><dd><?= e($profile['public_email']) ?></dd>
-                <?php if (!empty($profile['website'])): ?><dt>Web</dt><dd><a href="<?= e($profile['website']) ?>" rel="noopener noreferrer nofollow" target="_blank"><?= e($profile['website']) ?></a></dd><?php endif; ?>
-            </dl>
-            <p><a class="button secondary small" href="/profil">Upravit údaje</a></p>
-        </div>
-        <?php endif; ?>
-    <?php endif; ?>
-    <form method="post" action="/odhlaseni">
-        <?= $csrf->field() ?>
-        <button class="button secondary" type="submit">Odhlásit se</button>
-    </form>
 </div>

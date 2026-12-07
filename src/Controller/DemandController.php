@@ -27,7 +27,6 @@ final class DemandController
 
     public function register(Router $router): void
     {
-        $router->get('/moje-poptavky', $this->index(...));
         $router->get('/moje-poptavky/nova', $this->create(...));
         $router->post('/moje-poptavky', $this->store(...));
         $router->get('/moje-poptavky/{id}/upravit', $this->edit(...));
@@ -74,12 +73,6 @@ final class DemandController
     }
 
     /** Samostatný přehled byl nahrazen Mým portálem; stará adresa tam přesměruje. */
-    public function index(): Response
-    {
-        $this->school();
-        return Response::redirect('/portal');
-    }
-
     public function create(): Response
     {
         $this->school();
@@ -96,7 +89,7 @@ final class DemandController
         $id = $this->demands()->create((int) $user['id'], $result['data']);
         $this->app->audit()->record((int) $user['id'], 'demand.created', 'demand', $id);
         $this->app->session()->flash('success', 'Poptávka je zveřejněná. Uvidí ji všichni přihlášení členové.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-poptavky');
     }
 
     /** @param array<string, string> $params */
@@ -129,7 +122,7 @@ final class DemandController
         $this->app->session()->flash('success', $newStatus === ListingState::RESUBMITTED
             ? 'Oprava je uložená. Poptávka se zveřejní, až ji správce znovu zveřejní.'
             : 'Změny jsou uložené a hned viditelné.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-poptavky');
     }
 
     /** @param array<string, string> $params */
@@ -138,12 +131,12 @@ final class DemandController
         [$user, $demand] = $this->owned($params);
         if (!ListingState::canEnd(ListingState::effective((string) $demand['status'], $demand['needed_until'], today()))) {
             $this->app->session()->flash('error', 'Tuto poptávku nelze ukončit.');
-            return Response::redirect('/portal');
+            return Response::redirect('/moje-poptavky');
         }
         $this->demands()->end((int) $demand['id'], (int) $user['id']);
         $this->app->audit()->record((int) $user['id'], 'demand.ended', 'demand', (int) $demand['id']);
         $this->app->session()->flash('success', 'Poptávka je ukončená. Kdykoli ji můžete znovu zveřejnit.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-poptavky');
     }
 
     /** @param array<string, string> $params */
@@ -184,7 +177,7 @@ final class DemandController
             'needed_until' => $until,
         ]);
         $this->app->session()->flash('success', 'Poptávka je znovu zveřejněná.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-poptavky');
     }
 
     /** @param array<string, string> $params */
@@ -203,7 +196,7 @@ final class DemandController
         }
         $this->demands()->delete((int) $demand['id'], (int) $user['id']);
         $this->app->session()->flash('success', 'Poptávka „' . $demand['product_name'] . '“ je smazaná.');
-        return Response::redirect('/portal');
+        return Response::redirect('/moje-poptavky');
     }
 
     /** @param array<string, mixed> $demand */

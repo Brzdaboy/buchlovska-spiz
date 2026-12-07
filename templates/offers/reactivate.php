@@ -31,7 +31,7 @@ $needsDate = ListingState::reactivationNeedsNewDate($offer['available_until'], t
         </div>
         <div class="form-actions">
             <button class="button" type="submit">Znovu zveřejnit</button>
-            <a class="button secondary" href="/portal">Zrušit</a>
+            <a class="button secondary" href="/moje-nabidky">Zrušit</a>
         </div>
     </form>
 </div>

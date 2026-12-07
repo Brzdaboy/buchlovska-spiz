@@ -63,7 +63,7 @@ final class ProfileFlowTest extends DatabaseTestCase
 
         $response = $this->post('/profil', Fixtures::producerProfile(['website' => 'farma.cz']));
 
-        self::assertSame('/portal', $response->headers['Location']);
+        self::assertSame('/moje-nabidky', $response->headers['Location']);
         self::assertSame('active', $this->userStatus($id));
         $profile = $this->db()->query("SELECT * FROM producer_profiles WHERE user_id = {$id}")->fetch();
         self::assertSame('68708', $profile['postal_code']);
@@ -72,10 +72,10 @@ final class ProfileFlowTest extends DatabaseTestCase
         self::assertNotNull($profile['contact_publication_consent_at']);
         self::assertSame(1, (int) $this->db()->query("SELECT COUNT(*) FROM audit_log WHERE action = 'profile.completed'")->fetchColumn());
 
-        $portal = $this->get('/portal');
-        self::assertSame(200, $portal->status);
-        self::assertStringContainsString('Farma Pod Barborkou', $portal->body);
-        self::assertStringContainsString('687 08 Buchlovice', $portal->body);
+        $profile = $this->get('/profil');
+        self::assertSame(200, $profile->status);
+        self::assertStringContainsString('Farma Pod Barborkou', $profile->body);
+        self::assertStringContainsString('Farma Pod Barborkou', $this->get('/moje-nabidky')->body, 'název nad Mými nabídkami');
     }
 
     public function testSchoolCompletesProfile(): void

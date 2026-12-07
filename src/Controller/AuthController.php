@@ -41,7 +41,7 @@ final class AuthController
     {
         $session = $this->app->session();
         if (is_int($session->get('user_id'))) {
-            return Response::redirect('/portal');
+            return Response::redirect(\App\App::homeFor((string) $session->get('user_role')));
         }
         $oidc = $this->app->oidc();
         if ($oidc === null) {
@@ -155,7 +155,7 @@ final class AuthController
 
         $this->app->auth()->signIn($user);
         $this->app->users()->touchLogin((int) $user['id']);
-        return Response::redirect('/portal');
+        return Response::redirect(\App\App::homeFor((string) $user['role']));
     }
 
     public function logout(Request $request): Response

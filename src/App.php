@@ -316,6 +316,17 @@ final class App
         return $this->stage()->enabled() ? $name . ' [TEST]' : $name;
     }
 
+    /** Úvodní stránka po přihlášení podle role (Můj portál se zrušil 7. 12. 2026). */
+    public static function homeFor(string $role): string
+    {
+        return match ($role) {
+            'admin' => '/admin',
+            'producer' => '/moje-nabidky',
+            'school' => '/moje-poptavky',
+            default => '/',
+        };
+    }
+
     public function stage(): StageGate
     {
         return new StageGate((string) $this->config->get('stage.password', ''), $this->config->isHttps());

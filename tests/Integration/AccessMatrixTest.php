@@ -28,7 +28,7 @@ final class AccessMatrixTest extends DatabaseTestCase
         '/ochrana-osobnich-udaju' => 'public', '/podminky-pouzivani' => 'public', '/prihlaseni' => 'public',
         '/callback' => 'auth', '/pozvanka' => 'auth', '/odhlaseni' => 'public',
         '/cron/denni' => 'cron',
-        '/portal' => 'member', '/nabidky' => 'member', '/nabidky/{id}' => 'member', '/poptavky' => 'member',
+        '/portal' => 'legacy-redirect', '/nabidky' => 'member', '/nabidky/{id}' => 'member', '/poptavky' => 'member',
         '/poptavky/{id}' => 'member', '/zemedelci/{id}' => 'member', '/skoly/{id}' => 'member',
         '/profil' => 'profile',
         '/moje-nabidky' => 'producer', '/moje-nabidky/nova' => 'producer', '/moje-nabidky/{id}' => 'producer',
@@ -146,7 +146,7 @@ final class AccessMatrixTest extends DatabaseTestCase
     {
         $location = $r->headers['Location'] ?? '';
         return in_array($r->status, [403, 404], true)
-            || ($r->status >= 300 && $r->status < 400 && in_array($location, ['/prihlaseni', '/profil', '/admin'], true));
+            || ($r->status >= 300 && $r->status < 400 && in_array($location, ['/prihlaseni', '/profil', '/admin', '/moje-nabidky', '/moje-poptavky'], true));
     }
 
     public function testEveryRouteHasAnAccessRule(): void
