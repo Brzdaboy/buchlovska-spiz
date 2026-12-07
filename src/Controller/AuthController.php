@@ -22,6 +22,7 @@ use App\Http\Router;
 final class AuthController
 {
     private const PENDING_KEY = 'oidc_pending';
+    private const FORCE_LOGIN_KEY = 'oidc_force_login';
     private const PENDING_TTL = 600; // 10 minut na dokončení přihlášení
 
     public function __construct(private App $app)
@@ -46,7 +47,11 @@ final class AuthController
         if ($oidc === null) {
             return $this->page('public/login-placeholder', 'Přihlášení', [], 200);
         }
-        return $this->redirectToLogto($oidc, []);
+        // Po nepovedeném přihlášení by Logto podle svého přihlášení vrátilo stejný účet znovu
+        // (smyčka „zablokovaný účet“). Proto si vyžádáme nové zadání e-mailu a hesla.
+        $force = $session->get(self::FORCE_LOGIN_KEY) === true;
+        $session->remove(self::FORCE_LOGIN_KEY);
+        return $this->redirectToLogto($oidc, $force ? ['prompt' => 'login consent'] : []);
     }
 
     /**
@@ -165,6 +170,7 @@ final class AuthController
 
     private function failure(string $message, int $status): Response
     {
+        $this->app->session()->set(self::FORCE_LOGIN_KEY, true);
         return $this->page('auth/failure', 'Přihlášení', ['message' => $message], $status);
     }
 

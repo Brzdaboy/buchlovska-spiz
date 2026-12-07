@@ -45,7 +45,8 @@ final class OidcClient
             'nonce' => $nonce,
             'code_challenge' => self::codeChallenge($codeVerifier),
             'code_challenge_method' => 'S256',
-            'prompt' => 'consent',
+            // 'login consent' vynutí nové zadání údajů (po odmítnutém přihlášení, viz AuthController).
+            'prompt' => ($extraParams['prompt'] ?? '') === 'login consent' ? 'login consent' : 'consent',
             // Přihlašovací stránka Logto vždy česky (Logto má češtinu vestavěnou).
             'ui_locales' => 'cs',
         ];

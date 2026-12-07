@@ -181,6 +181,17 @@ final class AuthFlowTest extends DatabaseTestCase
         self::assertStringContainsString('zablokovaný', $response->body);
     }
 
+    public function testRetryAfterDeniedLoginAsksForCredentialsAgain(): void
+    {
+        self::assertSame('consent', $this->startLogin()['prompt'], 'běžně bez vynucení');
+        $this->createUser('producer', ['logto_user_id' => 'logto-blok', 'status' => 'blocked']);
+        self::assertSame(403, $this->loginAs(['sub' => 'logto-blok'])->status);
+
+        // „Zkusit znovu“: Logto nesmí vrátit stejný účet bez zadání údajů (jinak smyčka).
+        self::assertSame('login consent', $this->startLogin()['prompt']);
+        self::assertSame('consent', $this->startLogin()['prompt'], 'jen jednou');
+    }
+
     public function testInvitedAdminWithoutVerifiedEmailIsDenied(): void
     {
         (new UserRepository($this->db()))->createAdmin('spravce@example.cz');
