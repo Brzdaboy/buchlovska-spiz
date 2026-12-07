@@ -604,3 +604,17 @@ select:not([multiple]) { -webkit-appearance: none; appearance: none; padding-rig
 /* Testovací verze (stage.password v config.php) */
 .stage-banner { background: repeating-linear-gradient(-45deg, #f2c230 0 14px, #e7b41c 14px 28px); color: #2a2200; text-align: center; font-weight: 800; font-size: 13px; letter-spacing: .04em; padding: 6px 12px; }
 .stage-login { display: grid; gap: 16px; max-width: 420px; }
+
+/* Nabídka účtu vpravo nahoře (Můj portál / Administrace) */
+.nav-desktop { display: flex; align-items: center; gap: 28px; }
+@media (max-width: 760px) { .nav-desktop { display: none; } }
+.account-menu > summary.button { height: auto; border: 0; color: #fff; background: var(--green); padding: 10px 14px 10px 16px; gap: 8px; }
+.account-menu > summary.button:hover, .account-menu[open] > summary.button { background: var(--green-dark); box-shadow: none; }
+.account-menu .chevron { color: currentColor; }
+.account-menu .dropdown-menu { left: auto; right: 0; min-width: 210px; }
+.dropdown-menu form { margin: 0; }
+.dropdown-menu button { all: unset; box-sizing: border-box; display: flex; width: 100%; padding: 9px 12px 9px 36px; border-radius: 9px; font-size: 14px; font-weight: 700; color: #8a2f2f; cursor: pointer; }
+.dropdown-menu button:hover, .dropdown-menu button:focus-visible { background: #f9eded; }
+.dropdown-menu a[aria-current="page"] { color: var(--green); }
+.dropdown-sep { height: 1px; margin: 6px 4px; background: var(--line); }
+.nav-section { margin: 8px 0 -6px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

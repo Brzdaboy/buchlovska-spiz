@@ -96,11 +96,37 @@ final class MarketFlowTest extends DatabaseTestCase
 
     public function testSignedInMenuShowsOnlyMarketAndPortal(): void
     {
+        AppFactory::$sessionData['user_role'] = 'producer';
         $body = $this->get('/nabidky')->body;
-        preg_match('#<nav class="nav nav-desktop"[^>]*>(.*?)</nav>#s', $body, $m);
-        preg_match_all('#<a [^>]*>([^<]+)</a>#', $m[1] ?? '', $links);
-        self::assertSame(['Nabídky', 'Poptávky', 'Můj portál'], array_map('trim', $links[1]));
+        preg_match('#<div class="nav nav-desktop">(.*?)</details>#s', $body, $m);
+        preg_match('#<nav class="nav"[^>]*>(.*?)</nav>#s', $m[1] ?? '', $nav);
+        preg_match_all('#<a [^>]*>([^<]+)</a>#', $nav[1] ?? '', $links);
+        self::assertSame(['Nabídky', 'Poptávky'], array_map('trim', $links[1]));
         self::assertStringContainsString('href="/kontakt"', $body, 'kontakt zůstává v patičce');
+
+        // Tlačítko „Můj portál“ je rozbalovací nabídka účtu.
+        preg_match('#<details class="dropdown account-menu"[^>]*>(.*?)</details>#s', $m[0] ?? '', $menu);
+        self::assertStringContainsString('Můj portál', $menu[1] ?? '');
+        preg_match_all('#<a href="([^"]+)"[^>]*>([^<]+)</a>#', $menu[1] ?? '', $items);
+        self::assertSame(['Moje nabídky', 'Nová nabídka', 'Moje údaje'], $items[2]);
+        self::assertSame(['/portal#moje-zaznamy', '/moje-nabidky/nova', '/profil'], $items[1]);
+        self::assertMatchesRegularExpression('#<form method="post" action="/odhlaseni"><input[^>]+name="_csrf"[^>]*><button type="submit">Odhlásit se</button></form>#', $menu[1] ?? '');
+    }
+
+    public function testAccountMenuDependsOnRole(): void
+    {
+        AppFactory::$sessionData['user_role'] = 'school';
+        $body = $this->get('/poptavky')->body;
+        self::assertStringContainsString('>Moje poptávky<', $body);
+        self::assertStringContainsString('href="/moje-poptavky/nova"', $body);
+
+        AppFactory::$sessionData['user_role'] = 'admin';
+        $body = $this->get('/nabidky')->body;
+        preg_match('#<details class="dropdown account-menu"[^>]*>(.*?)</details>#s', $body, $menu);
+        self::assertStringContainsString('Administrace', $menu[1] ?? '');
+        preg_match_all('#<a href="([^"]+)"#', $menu[1] ?? '', $items);
+        self::assertSame(['/admin', '/admin/zaznamy', '/admin/uzivatele', '/admin/pozvanky'], $items[1]);
+        self::assertStringNotContainsString('Můj portál', $menu[1] ?? '');
     }
 
     public function testFlashMessagesFloatAndOnlySuccessHidesItself(): void

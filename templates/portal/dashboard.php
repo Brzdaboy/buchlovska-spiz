@@ -33,7 +33,7 @@ $badges = [
             <li><a class="card admin-link" href="/poptavky"><strong>Poptávky</strong><span>Co shánějí školy.</span></a></li>
         </ul>
     <?php else: ?>
-        <section class="card own-listings" aria-labelledby="own-heading">
+        <section class="card own-listings" id="moje-zaznamy" aria-labelledby="own-heading">
             <div class="own-summary">
                 <div>
                     <h2 id="own-heading"><?= $isProducer ? 'Moje nabídky' : 'Moje poptávky' ?></h2>
