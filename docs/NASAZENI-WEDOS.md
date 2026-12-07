@@ -144,7 +144,7 @@ www/
 
 ## 6. Plánovaný úklid (cron)
 
-Webhosting → *CRON / Plánované úlohy* → nová úloha typu **volání URL**, jednou denně
+Webhosting → *CRON / Plánované úlohy* → nová úloha typu **volání URL**, s nastavením **Spouštět 1x za: 12 hodin**, **Hodiny ve dne: od 0 do 23** (delší interval WEDOS nenabízí a úzké okno, např. 3–4, se s 12 hodinami nikdy nespustí – „není naplánováno“). Po uložení „Ověřit možné spuštění“ musí ukázat datum. Úklid je bezpečné pouštět vícekrát denně
 (např. ve 3:15):
 
 ```
