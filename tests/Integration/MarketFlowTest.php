@@ -458,7 +458,8 @@ final class MarketFlowTest extends DatabaseTestCase
         $this->demand();
         $body = $this->get('/nabidky')->body;
         self::assertStringContainsString('<ul class="market-rows">', $body);
-        self::assertStringNotContainsString('<img', substr($body, strpos($body, '<main')), 'bez fotografií');
+        $main = substr($body, (int) strpos($body, '<main'), (int) strpos($body, '</main>') - (int) strpos($body, '<main'));
+        self::assertStringNotContainsString('<img', $main, 'bez fotografií (logo v hlavičce a patičce se nepočítá)');
 
         self::assertStringContainsString('<ul class="market-tiles">', $this->get('/nabidky', ['zobrazeni' => 'dlazdice'])->body);
         self::assertStringContainsString('<ul class="market-tiles">', $this->get('/nabidky')->body, 'volba se pamatuje');

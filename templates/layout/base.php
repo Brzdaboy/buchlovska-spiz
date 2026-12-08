@@ -45,9 +45,8 @@ $current = static fn (string $path): string =>
 <div class="stage-banner" role="note"><?= e($stageLabel) ?> · data se mohou kdykoli smazat</div>
 <?php endif; ?>
 <header class="site-header">
-    <a class="brand" href="/" aria-label="Pod Buchlovem to chutná – úvod">
-        <span class="brand-mark" aria-hidden="true">B</span>
-        <span><strong>Pod Buchlovem</strong><small>to chutná</small></span>
+    <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="Pod Buchlovem to chutná – úvod" width="225" height="46">
     </a>
     <?php ob_start(); ?>
         <?php foreach ($navItems as $path => $label): ?>
@@ -105,9 +104,8 @@ $current = static fn (string $path): string =>
 </main>
 <footer class="site-footer">
     <div class="footer-main">
-        <a class="brand light" href="/" aria-label="Pod Buchlovem to chutná – úvod">
-            <span class="brand-mark" aria-hidden="true">B</span>
-            <span><strong>Pod Buchlovem</strong><small>to chutná</small></span>
+        <a class="brand light" href="/">
+            <img src="/assets/logo-light.svg" alt="Pod Buchlovem to chutná – úvod" width="225" height="46">
         </a>
         <p>Místní potraviny pro školní jídelny.<br>Přímo od zemědělců z mikroregionu Buchlov.</p>
         <nav class="footer-col" aria-label="Platforma">
